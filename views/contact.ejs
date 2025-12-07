@@ -1,0 +1,332 @@
+<!-- Hero Section -->
+<div class="relative h-56 overflow-hidden"
+    style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-size: cover; background-position: center; background-attachment: fixed;">
+    <!-- Dark Overlay -->
+    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+
+    <!-- Decorative background elements -->
+    <div class="absolute inset-0 opacity-15">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
+        <div
+            class="absolute top-0 right-0 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl animation-float">
+        </div>
+        <div class="absolute bottom-0 left-1/2 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl animation-float"
+            style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative container mx-auto px-4 h-full flex flex-col justify-center max-w-7xl z-10">
+        <div class="max-w-3xl">
+            <h1 class="text-4xl md:text-5xl lg:text-5xl font-bold text-white mb-3 leading-tight drop-shadow-lg">
+                Get In Touch
+            </h1>
+            <p class="text-lg text-blue-100 drop-shadow">We'd love to hear from you. Send us a message!</p>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<section class="py-20 bg-gradient-to-b from-gray-50 to-white">
+    <div class="container mx-auto px-4 max-w-6xl">
+        <!-- Top Section: Form + Contact Info Side by Side -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-20">
+            <!-- Left: Form (2 columns) -->
+            <div class="lg:col-span-2">
+                <div class="mb-8">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-3">
+                        <span class="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Send us
+                            a Message</span>
+                    </h2>
+                    <p class="text-gray-600">We'd love to hear from you. Our team will get back to you as soon as
+                        possible.</p>
+                </div>
+                <form id="contactForm" class="space-y-5">
+                    <!-- Name Field -->
+                    <div>
+                        <label for="name" class="block text-sm font-semibold text-gray-800 mb-2">
+                            Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="name" name="name" required
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition bg-white hover:border-gray-400"
+                            placeholder="John Doe">
+                        <span class="text-red-500 text-xs hidden" id="nameError"></span>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-gray-800 mb-2">
+                            Email <span class="text-red-500">*</span>
+                        </label>
+                        <input type="email" id="email" name="email" required
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition bg-white hover:border-gray-400"
+                            placeholder="john@example.com">
+                        <span class="text-red-500 text-xs hidden" id="emailError"></span>
+                    </div>
+
+                    <!-- Message Field -->
+                    <div>
+                        <label for="message" class="block text-sm font-semibold text-gray-800 mb-2">
+                            Message <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="message" name="message" required rows="5"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition resize-none bg-white hover:border-gray-400"
+                            placeholder="Tell us how we can help..."></textarea>
+                        <span class="text-red-500 text-xs hidden" id="messageError"></span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn"
+                        class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300 shadow-md hover:shadow-lg">
+                        Send Message
+                    </button>
+
+                    <!-- Error Message -->
+                    <div id="errorMessage"
+                        class="hidden bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+                        <div class="flex items-start">
+                            <svg class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                            <div>
+                                <p class="font-semibold">Error</p>
+                                <p class="text-sm" id="errorText"></p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right: Quick Contact Info (1 column) -->
+            <div class="lg:col-span-1">
+                <div class="sticky top-24 space-y-6">
+                    <!-- Quick Contact Card -->
+                    <div class="bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-xl p-6 shadow-lg">
+                        <h3 class="text-lg font-bold mb-4 text-white">Quick Contact</h3>
+                        <div class="space-y-4 text-sm">
+                            <div>
+                                <p class="opacity-80 mb-1">Email</p>
+                                <a href="mailto:hello@datanextresearch.com"
+                                    class="font-semibold hover:opacity-80 transition">
+                                    hello@datanextresearch.com
+                                </a>
+                            </div>
+                            <div>
+                                <p class="opacity-80 mb-1">Phone</p>
+                                <p class="font-semibold">+353 1 906 9270</p>
+                            </div>
+                            <div>
+                                <p class="opacity-80 mb-1">Hours</p>
+                                <p class="font-semibold">Mon-Fri, 9 AM - 6 PM</p>
+                            </div>
+                            <div class="pt-3 border-t border-white border-opacity-20">
+                                <p class="opacity-80 mb-2 text-xs">Response Time</p>
+                                <p class="font-bold">Within 1 Hour</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address Card -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition">
+                        <h3 class="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">Address</h3>
+                        <p class="text-sm text-gray-700 leading-relaxed mb-3">
+                            Landscape House<br>
+                            Baldonnell Business Park<br>
+                            Baldonnell, Dublin 22<br>
+                            D22 P3K7
+                        </p>
+                        <div class="space-y-1 text-xs text-gray-600">
+                            <p><span class="font-semibold">Reg:</span> 797479</p>
+                            <p><span class="font-semibold">VAT:</span> IE4486643VH</p>
+                        </div>
+                    </div>
+
+                    <!-- Social Card -->
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition">
+                        <h3 class="text-sm font-bold text-gray-900 mb-4 uppercase tracking-wider">Follow Us</h3>
+                        <div class="flex gap-3">
+                            <a href="https://linkedin.com/company/datanext-research" target="_blank"
+                                class="flex items-center justify-center w-10 h-10 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.731-2.004 1.436-.103.25-.129.599-.129.948v5.421h-3.554s.05-8.736 0-9.646h3.554v1.364c.43-.662 1.19-1.604 2.894-1.604 2.165 0 3.779 1.43 3.779 4.494v5.392zM5.337 8.855c-1.144 0-1.915-.759-1.915-1.71 0-.951.77-1.71 1.915-1.71 1.144 0 1.915.759 1.915 1.71 0 .951-.771 1.71-1.915 1.71zm1.6 11.597H3.738V9.859h3.199v10.593zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
+                                </svg>
+                            </a>
+                            <a href="https://twitter.com/datanextresearch" target="_blank"
+                                class="flex items-center justify-center w-10 h-10 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2s9 5 20 5a9.5 9.5 0 00-9-5.5c4.75 2.25 7-7 7-7z" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Why Contact Us -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-12 shadow-sm">
+            <h3 class="text-2xl font-bold text-gray-900 mb-8 text-center">Why Choose Us</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-100 rounded-full mb-4">
+                        <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">Fast Response</h4>
+                    <p class="text-gray-600">We respond to all inquiries within 1 hour during business hours</p>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-100 rounded-full mb-4">
+                        <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">Expert Team</h4>
+                    <p class="text-gray-600">Talk to industry experts with years of market intelligence experience</p>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-100 rounded-full mb-4">
+                        <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">Flexible Solutions</h4>
+                    <p class="text-gray-600">Customized services tailored to your specific business needs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Display success modal
+    function showSuccessModal() {
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 animate-fadeIn';
+        modal.id = 'successModal';
+        modal.innerHTML = `
+            <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm mx-4 transform transition-all duration-300 animate-scaleIn">
+                <div class="flex justify-center mb-4">
+                    <div class="relative w-20 h-20">
+                        <div class="absolute inset-0 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full animate-pulse opacity-20"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <svg class="w-12 h-12 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 text-center mb-2">Thank You!</h2>
+                <p class="text-gray-600 text-center mb-2">Your message has been received successfully.</p>
+                <p class="text-sm text-gray-500 text-center mb-6">Our team will get back to you within 1 hour at your provided email address.</p>
+                <button onclick="document.getElementById('successModal').remove(); window.history.replaceState({}, document.title, window.location.pathname);" class="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300">Got it!</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        setTimeout(() => {
+            const m = document.getElementById('successModal');
+            if (m) m.remove();
+        }, 5000);
+    }
+
+    // Form submission
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        document.getElementById('errorMessage').classList.add('hidden');
+
+        const formData = new FormData(document.getElementById('contactForm'));
+        const data = { name: formData.get('name'), email: formData.get('email'), message: formData.get('message') };
+
+        let hasError = false;
+        if (!data.name.trim()) {
+            document.getElementById('nameError').textContent = 'Name is required';
+            document.getElementById('nameError').classList.remove('hidden');
+            hasError = true;
+        }
+        if (!data.email.trim()) {
+            document.getElementById('emailError').textContent = 'Email is required';
+            document.getElementById('emailError').classList.remove('hidden');
+            hasError = true;
+        }
+        if (!data.message.trim()) {
+            document.getElementById('messageError').textContent = 'Message is required';
+            document.getElementById('messageError').classList.remove('hidden');
+            hasError = true;
+        }
+
+        if (hasError) return;
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+
+        try {
+            const response = await fetch('/contact/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                showSuccessModal();
+                document.getElementById('contactForm').reset();
+            } else {
+                document.getElementById('errorText').textContent = result.message;
+                document.getElementById('errorMessage').classList.remove('hidden');
+            }
+        } catch (error) {
+            document.getElementById('errorText').textContent = 'An error occurred. Please try again.';
+            document.getElementById('errorMessage').classList.remove('hidden');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send Message';
+        }
+    });
+
+    ['name', 'email', 'message'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+            document.getElementById(id + 'Error').classList.add('hidden');
+        });
+    });
+</script>
+
+<style>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .animate-fadeIn {
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .animate-scaleIn {
+        animation: scaleIn 0.3s ease-in-out;
+    }
+</style>

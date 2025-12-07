@@ -1,0 +1,118 @@
+<!-- Hero Section -->
+<div class="relative min-h-96 md:h-96 overflow-hidden flex items-center py-16 md:py-0"
+    style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-size: cover; background-position: center; background-attachment: fixed;">
+    <!-- Dark Overlay -->
+    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+
+    <!-- Decorative background elements -->
+    <div class="absolute inset-0 opacity-15">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
+        <div
+            class="absolute top-0 right-0 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl animation-float">
+        </div>
+        <div class="absolute bottom-0 left-1/2 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl animation-float"
+            style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative container mx-auto px-4 max-w-7xl z-10 w-full">
+        <div class="max-w-2xl">
+            <div class="mb-6 inline-block">
+                <span
+                    class="px-4 py-2 bg-white bg-opacity-20 text-white text-sm font-semibold rounded-full backdrop-blur-sm hover:bg-opacity-30 transition">
+                    Welcome to DataNext Insights
+                </span>
+            </div>
+            <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight drop-shadow-lg">
+                Quality Market Research & Industry Insights
+            </h1>
+            <p class="text-lg md:text-xl text-blue-100 mb-8 drop-shadow">
+                Discover comprehensive blog posts and stories that help you stay ahead in your industry
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="/blogs"
+                    class="inline-block bg-white text-[#0066cc] px-8 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition shadow-lg">
+                    Explore Blogs
+                </a>
+                <a href="/categories"
+                    class="inline-block bg-[#0066cc] border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-[#0066cc] hover:border-[#0066cc] transition shadow-lg">
+                    Browse Categories
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Posts Section -->
+<section class="py-16">
+    <div class="container mx-auto px-4 max-w-7xl">
+        <div class="mb-12">
+            <div class="inline-flex items-center gap-3 mb-4">
+                <div class="w-1 h-8 bg-[#0066cc] rounded"></div>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Featured Posts</h2>
+            </div>
+            <p class="text-gray-600 text-lg">Hand-picked articles and stories worth reading</p>
+        </div>
+
+        <% if (featuredBlogs && featuredBlogs.length> 0) { %>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <% featuredBlogs.forEach(blog=> { %>
+                    <%- include('partials/blog-card', { blog: blog }) %>
+                        <% }) %>
+            </div>
+            <% } else { %>
+                <div class="text-center py-12">
+                    <p class="text-gray-600 text-lg">No featured posts available at the moment.</p>
+                </div>
+                <% } %>
+    </div>
+</section>
+
+<!-- Latest Posts Section -->
+<section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4 max-w-7xl">
+        <div class="mb-12">
+            <div class="inline-flex items-center gap-3 mb-4">
+                <div class="w-1 h-8 bg-[#0066cc] rounded"></div>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Latest Posts</h2>
+            </div>
+            <p class="text-gray-600 text-lg">The most recent articles from our blog</p>
+        </div>
+
+        <% if (latestBlogs && latestBlogs.length> 0) { %>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <% latestBlogs.forEach(blog=> { %>
+                    <%- include('partials/blog-card', { blog: blog }) %>
+                        <% }) %>
+            </div>
+            <% } else { %>
+                <div class="text-center py-12">
+                    <p class="text-gray-600 text-lg">No posts available yet.</p>
+                </div>
+                <% } %>
+
+                    <div class="text-center mt-12">
+                        <a href="/blogs"
+                            class="inline-block bg-[#0066cc] border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-[#0066cc] hover:border-[#0066cc] transition shadow-lgg">
+                            View All Posts →
+                        </a>
+                    </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-16" style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%);">
+    <div class="container mx-auto px-4 max-w-7xl text-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
+            Stay Updated with Our Latest Insights
+        </h2>
+        <p class="text-blue-100 text-lg mb-8 max-w-2xl mx-auto">
+            Explore our comprehensive collection of blog posts covering market research, industry trends, and business
+            insights
+        </p>
+        <a href="/blogs"
+            class="inline-block bg-white text-[#0066cc] px-8 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition shadow-lg">
+            Browse All Articles
+        </a>
+    </div>
+</section>

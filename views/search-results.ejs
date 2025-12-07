@@ -1,0 +1,99 @@
+<!-- Search Results Page -->
+<section class="py-12 bg-gradient-to-r from-blue-50 to-gray-50">
+    <div class="container mx-auto px-4 max-w-4xl">
+        <!-- Search Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4" style="color: #003d7a;">Search Results</h1>
+
+            <!-- New Search Form -->
+            <form action="/search" method="GET" class="flex items-center gap-2 mb-6">
+                <div class="flex-1 relative">
+                    <input type="text" name="q" placeholder="Search blogs..." value="<%= searchTerm || '' %>"
+                        class="w-full px-6 py-3 rounded-lg border-2 border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg"
+                        aria-label="Search blogs">
+                    <button type="submit"
+                        class="absolute right-4 top-1/2 transform -translate-y-1/2 text-blue-600 hover:text-blue-800">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Results Count -->
+            <% if (blogs && blogs.length> 0) { %>
+                <p class="text-gray-600 text-lg">
+                    Found <span class="font-bold text-blue-600">
+                        <%= blogs.length %>
+                    </span> result<%= blogs.length !==1 ? 's' : '' %> for "<span class="font-bold">
+                            <%= searchTerm %>
+                        </span>"
+                </p>
+                <% } else { %>
+                    <p class="text-gray-600 text-lg">
+                        No results found for "<span class="font-bold">
+                            <%= searchTerm %>
+                        </span>"
+                    </p>
+                    <% } %>
+        </div>
+    </div>
+</section>
+
+<!-- Search Results -->
+<section class="py-12">
+    <div class="container mx-auto px-4 max-w-6xl">
+        <% if (blogs && blogs.length> 0) { %>
+            <!-- Results Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <% blogs.forEach(blog=> { %>
+                    <%- include('partials/blog-card', { blog: blog }) %>
+                        <% }) %>
+            </div>
+
+            <!-- Back to Search or Browse -->
+            <div class="text-center pt-8 border-t border-gray-200">
+                <p class="text-gray-600 mb-4">Didn't find what you're looking for?</p>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <a href="/blogs"
+                        class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition font-medium">
+                        Browse All Blogs
+                    </a>
+                    <a href="/categories"
+                        class="px-6 py-2 rounded-lg border-2 border-blue-600 text-blue-600 hover:bg-blue-50 transition font-medium">
+                        Browse by Category
+                    </a>
+                </div>
+            </div>
+            <% } else { %>
+                <!-- No Results -->
+                <div class="text-center py-16">
+                    <svg class="w-24 h-24 text-gray-400 mx-auto mb-6" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+
+                    <h2 class="text-2xl font-bold text-gray-900 mb-3">No Results Found</h2>
+                    <p class="text-gray-600 mb-8 max-w-md mx-auto">
+                        Sorry, we couldn't find any blogs matching "<span class="font-bold">
+                            <%= searchTerm %>
+                        </span>". Try using different keywords or browse our categories.
+                    </p>
+
+                    <div class="flex gap-4 justify-center flex-wrap">
+                        <a href="/blogs"
+                            class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition font-medium">
+                            View All Blogs
+                        </a>
+                        <a href="/categories"
+                            class="px-6 py-2 rounded-lg border-2 border-blue-600 text-blue-600 hover:bg-blue-50 transition font-medium">
+                            Browse Categories
+                        </a>
+                    </div>
+                </div>
+                <% } %>
+    </div>
+</section>

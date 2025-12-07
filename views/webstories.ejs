@@ -1,0 +1,158 @@
+<!-- Hero Section -->
+<div class="relative h-56 overflow-hidden"
+    style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-size: cover; background-position: center; background-attachment: fixed;">
+    <!-- Dark Overlay -->
+    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+
+    <!-- Decorative background elements -->
+    <div class="absolute inset-0 opacity-15">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
+        <div
+            class="absolute top-0 right-0 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl animation-float">
+        </div>
+        <div class="absolute bottom-0 left-1/2 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl animation-float"
+            style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative container mx-auto px-4 h-full flex flex-col justify-center max-w-7xl z-10">
+        <div class="max-w-3xl">
+            <h1 class="text-4xl md:text-5xl lg:text-5xl font-bold text-white mb-3 leading-tight drop-shadow-lg">
+                Web Stories
+            </h1>
+            <p class="text-lg text-blue-100 drop-shadow">Discover engaging visual stories and insights</p>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<section class="py-12">
+    <div class="container mx-auto px-4 max-w-7xl">
+        <% if (stories && stories.length> 0) { %>
+            <!-- Stories Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                <% stories.forEach(story=> { %>
+                    <a href="/webstory/<%= story.slug || story.id %>" class="group block">
+                        <div
+                            class="relative aspect-[9/16] rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 bg-gray-200">
+                            <!-- Story Thumbnail - Using first slide -->
+                            <% const slides=typeof story.slides==='string' ? JSON.parse(story.slides) : story.slides;
+                                const firstSlide=slides && slides.length> 0 ? slides[0] : null;
+                                const thumbnailImage = firstSlide?.image || story.cover_image || story.featured_image;
+                                %>
+
+                                <img src="<%= thumbnailImage %>" alt="<%= story.title %>"
+                                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                    loading="lazy">
+
+                                <!-- Gradient Overlay -->
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent group-hover:from-black/95 transition-all duration-300">
+                                </div>
+
+                                <!-- Story Info -->
+                                <div class="absolute inset-0 flex flex-col justify-end p-4">
+                                    <div class="text-white">
+                                        <!-- Slide Count Badge -->
+                                        <div class="mb-3 flex items-center gap-2">
+                                            <svg class="w-4 h-4 text-blue-300" fill="currentColor" viewBox="0 0 20 20">
+                                                <path
+                                                    d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.3A4.5 4.5 0 1113.5 13H11V9.413l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z">
+                                                </path>
+                                            </svg>
+                                            <span class="text-xs font-semibold bg-blue-500/80 px-2 py-1 rounded-full">
+                                                <% const slideCount=slides ? slides.length : 0; %>
+                                                    <%= slideCount %>
+                                                        <%= slideCount===1 ? 'slide' : 'slides' %>
+                                            </span>
+                                        </div>
+
+                                        <!-- Title -->
+                                        <h3
+                                            class="font-bold text-white text-sm md:text-base mb-2 line-clamp-2 group-hover:line-clamp-none transition-all">
+                                            <%= story.title %>
+                                        </h3>
+
+                                        <!-- Category -->
+                                        <% if (story.category) { %>
+                                            <span
+                                                class="text-xs bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full inline-block group-hover:bg-blue-500 transition">
+                                                <%= story.category %>
+                                            </span>
+                                            <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Play Icon Overlay -->
+                                <div
+                                    class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <div class="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-[#0066cc] ml-0.5" fill="currentColor"
+                                            viewBox="0 0 20 20">
+                                            <path
+                                                d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                </div>
+                        </div>
+                    </a>
+                    <% }) %>
+            </div>
+
+            <!-- Pagination -->
+            <% if (totalPages> 1) { %>
+                <div class="flex justify-center items-center gap-2 mt-12">
+                    <% if (currentPage> 1) { %>
+                        <a href="?page=<%= currentPage - 1 %>"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-[#0066cc] hover:text-white hover:border-[#0066cc] transition font-medium">
+                            ← Previous
+                        </a>
+                        <% } %>
+
+                            <!-- Page numbers -->
+                            <div class="flex items-center gap-1">
+                                <% for (let i=1; i <=totalPages; i++) { %>
+                                    <% if (i===currentPage) { %>
+                                        <span class="px-3 py-2 bg-[#0066cc] text-white rounded-lg font-medium">
+                                            <%= i %>
+                                        </span>
+                                        <% } else if (i===1 || i===totalPages || (i>= currentPage - 1 && i <=
+                                                currentPage + 1)) { %>
+                                                <a href="?page=<%= i %>"
+                                                    class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                                                    <%= i %>
+                                                </a>
+                                                <% } else if (i===2 || i===totalPages - 1) { %>
+                                                    <span class="px-3 py-2 text-gray-400">...</span>
+                                                    <% } %>
+                                                        <% } %>
+                            </div>
+
+                            <% if (currentPage < totalPages) { %>
+                                <a href="?page=<%= currentPage + 1 %>"
+                                    class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-[#0066cc] hover:text-white hover:border-[#0066cc] transition font-medium">
+                                    Next →
+                                </a>
+                                <% } %>
+                </div>
+                <% } %>
+
+                    <% } else { %>
+                        <!-- Empty State -->
+                        <div class="text-center py-20">
+                            <svg class="w-24 h-24 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">No Stories Yet</h3>
+                            <p class="text-gray-500 mb-6">Check back soon for exciting visual stories!</p>
+                            <a href="/blogs"
+                                class="inline-block bg-[#0066cc] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#003d7a] transition">
+                                Browse Blog Posts
+                            </a>
+                        </div>
+                        <% } %>
+    </div>
+</section>

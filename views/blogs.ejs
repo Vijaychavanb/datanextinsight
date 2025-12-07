@@ -1,0 +1,198 @@
+<!-- Hero Section -->
+<div class="relative h-56 overflow-hidden"
+    style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-size: cover; background-position: center; background-attachment: fixed;">
+    <!-- Dark Overlay -->
+    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+
+    <!-- Decorative background elements -->
+    <div class="absolute inset-0 opacity-15">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
+        <div
+            class="absolute top-0 right-0 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl animation-float">
+        </div>
+        <div class="absolute bottom-0 left-1/2 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl animation-float"
+            style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative container mx-auto px-4 h-full flex flex-col justify-center max-w-7xl z-10">
+        <div class="max-w-3xl">
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-3 leading-tight drop-shadow-lg">
+                All Blog Posts
+            </h1>
+            <p class="text-lg text-blue-100 drop-shadow">Explore our comprehensive collection of insights and articles
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<section class="py-12">
+    <div class="container mx-auto px-4 max-w-7xl">
+        <!-- Category Filter & View Toggle -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-12 gap-6">
+            <!-- Category Filter -->
+            <% if (categories && categories.length> 0) { %>
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Filter by Category</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="/blogs"
+                            class="px-6 py-2 rounded-full font-medium transition <%= !currentCategory ? 'bg-[#0066cc] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' %>">
+                            All Posts
+                        </a>
+                        <% categories.forEach(cat=> { %>
+                            <a href="/blogs?category=<%= cat.slug || cat.name %>"
+                                class="px-6 py-2 rounded-full font-medium transition <%= currentCategory === cat.slug ? 'bg-[#0066cc] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' %>">
+                                <%= cat.name %>
+                            </a>
+                            <% }) %>
+                    </div>
+                </div>
+                <% } %>
+
+                    <!-- View Toggle Buttons -->
+                    <div class="flex gap-2 items-end">
+                        <span class="text-sm font-semibold text-gray-700 mr-2">View:</span>
+                        <button id="gridViewBtn"
+                            class="view-toggle-btn active p-2 rounded-lg border-2 border-[#0066cc] bg-[#0066cc] text-white transition"
+                            data-view="grid" title="Grid View">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h12a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6z">
+                                </path>
+                            </svg>
+                        </button>
+                        <button id="listViewBtn"
+                            class="view-toggle-btn p-2 rounded-lg border-2 border-gray-300 text-gray-700 hover:border-[#0066cc] hover:text-[#0066cc] transition"
+                            data-view="list" title="List View">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+        </div>
+
+        <!-- Blog Grid -->
+        <div class="mb-12">
+            <% if (blogs && blogs.length> 0) { %>
+                <!-- Grid View -->
+                <div id="gridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <% blogs.forEach(blog=> { %>
+                        <%- include('partials/blog-card', { blog: blog }) %>
+                            <% }) %>
+                </div>
+
+                <!-- List View -->
+                <div id="listContainer" class="hidden space-y-4">
+                    <% blogs.forEach(blog=> { %>
+                        <article
+                            class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 card-item"
+                            data-view="list">
+                            <a href="/blog/<%= blog.slug || blog.id %>" class="flex h-full">
+                                <!-- Image -->
+                                <% if (blog.image) { %>
+                                    <div class="w-48 h-48 flex-shrink-0 overflow-hidden bg-gray-200">
+                                        <img src="<%= blog.image %>" alt="<%= blog.title %>" loading="lazy"
+                                            class="w-full h-full object-cover hover:scale-110 transition-transform duration-300">
+                                    </div>
+                                    <% } %>
+
+                                        <!-- Content -->
+                                        <div class="flex-grow p-6 flex flex-col justify-between">
+                                            <div>
+                                                <!-- Category & Date -->
+                                                <div class="flex items-center gap-4 mb-3">
+                                                    <span
+                                                        class="bg-[#0066cc] text-white px-3 py-1 rounded-full text-xs font-semibold">
+                                                        <%= blog.category || 'Uncategorized' %>
+                                                    </span>
+                                                    <span class="text-sm text-gray-500">
+                                                        <%= new Date(blog.createdAt).toLocaleDateString('en-US', {
+                                                            month: 'short' , day: 'numeric' , year: 'numeric' }) %>
+                                                    </span>
+                                                </div>
+
+                                                <!-- Title -->
+                                                <h2
+                                                    class="text-xl font-bold mb-2 text-gray-800 hover:text-[#0066cc] transition">
+                                                    <%= blog.title %>
+                                                </h2>
+
+                                                <!-- Description -->
+                                                <p class="text-gray-600 mb-3 line-clamp-2">
+                                                    <%= blog.meta_description || (blog.description ?
+                                                        blog.description.replace(/<[^>]*>/g, '').substring(0, 200) +
+                                                        '...' : '') %>
+                                                </p>
+                                            </div>
+
+                                            <!-- Footer -->
+                                            <div
+                                                class="flex items-center justify-between pt-4 border-t border-gray-200">
+                                                <span class="text-sm text-gray-500">
+                                                    <%= blog.website || 'DataNext Research' %>
+                                                </span>
+                                                <span class="text-[#0066cc] font-semibold text-sm">
+                                                    Read →
+                                                </span>
+                                            </div>
+                                        </div>
+                            </a>
+                        </article>
+                        <% }) %>
+                </div>
+                <% } else { %>
+                    <div class="text-center py-12">
+                        <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        <p class="text-gray-600 text-lg font-medium">No blog posts found</p>
+                        <p class="text-gray-500">Try adjusting your filters or browse all posts</p>
+                    </div>
+                    <% } %>
+        </div>
+
+        <!-- Pagination -->
+        <% if (totalPages> 1) { %>
+            <div class="flex justify-center items-center gap-2">
+                <% if (currentPage> 1) { %>
+                    <a href="?page=<%= currentPage - 1 %><%= currentCategory ? '&category=' + currentCategory : '' %>"
+                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-[#0066cc] hover:text-white hover:border-[#0066cc] transition font-medium">
+                        ← Previous
+                    </a>
+                    <% } %>
+
+                        <!-- Page numbers -->
+                        <div class="flex items-center gap-1">
+                            <% for (let i=1; i <=totalPages; i++) { %>
+                                <% if (i===currentPage) { %>
+                                    <span class="px-3 py-2 bg-[#0066cc] text-white rounded-lg font-medium">
+                                        <%= i %>
+                                    </span>
+                                    <% } else if (i===1 || i===totalPages || (i>= currentPage - 1 && i <= currentPage +
+                                            1)) { %>
+                                            <a href="?page=<%= i %><%= currentCategory ? '&category=' + currentCategory : '' %>"
+                                                class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                                                <%= i %>
+                                            </a>
+                                            <% } else if (i===2 || i===totalPages - 1) { %>
+                                                <span class="px-3 py-2 text-gray-400">...</span>
+                                                <% } %>
+                                                    <% } %>
+                        </div>
+
+                        <% if (currentPage < totalPages) { %>
+                            <a href="?page=<%= currentPage + 1 %><%= currentCategory ? '&category=' + currentCategory : '' %>"
+                                class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-[#0066cc] hover:text-white hover:border-[#0066cc] transition font-medium">
+                                Next →
+                            </a>
+                            <% } %>
+            </div>
+            <% } %>
+    </div>
+</section>
