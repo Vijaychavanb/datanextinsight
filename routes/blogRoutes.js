@@ -3,7 +3,7 @@ const router = express.Router();
 const blogController = require('../controllers/blogController');
 const webstoryController = require('../controllers/webstoryController');
 
-// Home page route handled in server.js
+// Home page route handled in server.j
 
 // All blogs
 router.get('/blogs', blogController.getAllBlogs);
