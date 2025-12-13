@@ -33,5 +33,7 @@ jobs:
             /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
 
             echo "➡️ Restart PM2 app"
-            /usr/local/bin/pm2 restart datanextblogs || /usr/local/bin/pm2 start server.js --name datanextblogs
-            /usr/local/bin/pm2 save
+            PM2_BIN=/opt/cpanel/ea-nodejs16/bin/pm2
+
+            $PM2_BIN restart datanextblogs || $PM2_BIN start server.js --name datanextblogs
+            $PM2_BIN save
