@@ -6,7 +6,7 @@ const morgan = require('morgan');
 const expressLayouts = require('express-ejs-layouts');
 require('dotenv').config();
 
-console.log('Server starting...');
+console.log('Server starting soon...');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
