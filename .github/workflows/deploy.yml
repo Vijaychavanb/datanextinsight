@@ -1,4 +1,4 @@
-name: Deploy Node App to InMotion
+name: Deploy Node App to InMotion (PM2)
 
 on:
   push:
@@ -28,8 +28,8 @@ jobs:
             echo "➡️ Remove old modules and lock file"
             rm -rf node_modules package-lock.json
 
-            echo "➡️ Install dependencies using server Node"
-            /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
+            echo "➡️ Install dependencies using system Node"
+            npm install --omit=dev
 
             echo "➡️ Restart PM2 app"
             pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
