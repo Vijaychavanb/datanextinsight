@@ -20,4 +20,4 @@ jobs:
             cd /home/datanextinsights/public_html
             git pull origin master
             npm install --production
-            pm2 restart codeedu-app || pm2 start server.js --name codeedu-app
+            pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
