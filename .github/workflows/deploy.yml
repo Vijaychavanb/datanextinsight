@@ -1,10 +1,23 @@
-uses: appleboy/ssh-action@v1.0.3
-with:
-  host: ded5740.inmotionhosting.com
-  username: datanextinsights
-  key: ${{ secrets.SSH_KEY }}
-  script: |
-    cd /home/datanextinsights/public_html
-    git pull origin master
-    npm install --production
-    pm2 restart codeedu-app || pm2 start server.js --name codeedu-app
+name: Deploy Node App to InMotion (PM2)
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ded5740.inmotionhosting.com
+          username: datanextinsights
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd /home/datanextinsights/public_html
+            git pull origin master
+            npm install --production
+            pm2 restart codeedu-app || pm2 start server.js --name codeedu-app
