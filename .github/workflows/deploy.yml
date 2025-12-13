@@ -1,4 +1,4 @@
-name: Deploy Node App to InMotion (PM2)
+name: Deploy Node App to InMotion
 
 on:
   push:
@@ -17,7 +17,20 @@ jobs:
           username: datanextinsights
           key: ${{ secrets.SSH_KEY }}
           script: |
+            set -e
+            echo "➡️ Go to app directory"
             cd /home/datanextinsights/public_html
-            git pull origin master
-            npm install --production
+
+            echo "➡️ Reset local changes and pull latest code"
+            git fetch origin
+            git reset --hard origin/master
+
+            echo "➡️ Remove old modules and lock file"
+            rm -rf node_modules package-lock.json
+
+            echo "➡️ Install dependencies using server Node"
+            /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
+
+            echo "➡️ Restart PM2 app"
             pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
+            pm2 save
