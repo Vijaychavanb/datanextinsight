@@ -17,14 +17,8 @@ jobs:
           username: datanextinsights
           key: ${{ secrets.SSH_KEY }}
           script: |
-            set -e
-            echo "➡️ Go to app directory"
             cd /home/datanextinsights/public_html
-
-            echo "➡️ Reset local changes and pull latest code"
-            git fetch origin
+            git pull origin master
             git reset --hard origin/master
-
-            echo "➡️ Restart PM2 app"
+            npm install --production
             pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
-            pm2 save
