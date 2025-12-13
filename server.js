@@ -89,6 +89,14 @@ const db = require('./config/database');
 const blogRoutes = require('./routes/blogRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 
+// Home page route
+app.get('/', (req, res) => {
+    res.render('home', {
+        title: 'Home',
+        path: req.url
+    });
+});
+
 app.use('/', blogRoutes);
 app.use('/contact', contactRoutes);
 
