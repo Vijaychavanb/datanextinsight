@@ -16,11 +16,15 @@ jobs:
           host: ded5740.inmotionhosting.com
           username: datanextinsights
           key: ${{ secrets.SSH_KEY }}
-            script: |
+          script: |
+            set -e
+            echo "➡️ Go to app directory"
             cd /home/datanextinsights/public_html
+
+            echo "➡️ Reset local changes and pull latest code"
             git fetch origin
             git reset --hard origin/master
-            rm -rf node_modules package-lock.json
-            /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
-            /opt/cpanel/ea-nodejs16/bin/pm2 restart datanextblogs || /opt/cpanel/ea-nodejs16/bin/pm2 start server.js --name datanextblogs
-            /opt/cpanel/ea-nodejs16/bin/pm2 save
+
+            echo "➡️ Restart PM2 app"
+            pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
+            pm2 save
