@@ -5,7 +5,7 @@ A modern, SEO-friendly Node.js blogging website that displays content from MySQL
 ## Features
 
 - 🎨 Modern UI with **Tailwind CSS**
-- 🔍 SEO-optimized pages with meta tags, Open Graph, and Twitter Card
+- 🔍 SEO-optimized pages with meta tags, Open Graph, and Twitter Cards
 - 📊 MySQL database integration
 - 🚀 Fast and lightweight
 - 📱 Mobile-responsive design
