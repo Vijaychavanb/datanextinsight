@@ -21,11 +21,6 @@ jobs:
             echo "➡️ Go to app directory"
             cd /home/datanextinsights/public_html
 
-            echo "➡️ Use default Node version (16)"
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            nvm use 16
-
             echo "➡️ Reset local changes and pull latest code"
             git fetch origin
             git reset --hard origin/master
