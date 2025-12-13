@@ -1,39 +1,14 @@
-name: Deploy Node App to InMotion (PM2)
-
-on:
-  push:
-    branches:
-      - master
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ded5740.inmotionhosting.com
-          username: datanextinsights
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            set -e
-            echo "➡️ Go to app directory"
-            cd /home/datanextinsights/public_html
-
-            echo "➡️ Reset local changes and pull latest code"
-            git fetch origin
-            git reset --hard origin/master
-
-            echo "➡️ Remove old modules and lock file"
-            rm -rf node_modules package-lock.json
-
-            echo "➡️ Install dependencies using full npm path"
-            # Use cPanel-provided NodeJS 16
-            /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
-
-            echo "➡️ Restart PM2 app"
-            PM2_BIN=/opt/cpanel/ea-nodejs16/bin/pm2
-
-            $PM2_BIN restart datanextblogs || $PM2_BIN start server.js --name datanextblogs
-            $PM2_BIN save
+- name: Deploy to server
+  uses: appleboy/ssh-action@v1
+  with:
+    host: ${{ secrets.SERVER_HOST }}
+    username: ${{ secrets.SERVER_USER }}
+    key: ${{ secrets.SERVER_SSH_KEY }}
+    script: |
+      cd /home/datanextinsights/public_html
+      git fetch origin
+      git reset --hard origin/master
+      rm -rf node_modules package-lock.json
+      /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
+      /opt/cpanel/ea-nodejs16/bin/pm2 restart datanextblogs || /opt/cpanel/ea-nodejs16/bin/pm2 start server.js --name datanextblogs
+      /opt/cpanel/ea-nodejs16/bin/pm2 save
