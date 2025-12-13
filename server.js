@@ -10,7 +10,7 @@ console.log('Server starting...');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
+app.set('trust proxy', true);
 // Security middleware
 app.use(helmet({
     contentSecurityPolicy: {
@@ -94,6 +94,7 @@ app.use('/contact', contactRoutes);
 
 // 404 handler
 app.use((req, res) => {
+    console.warn(`404 for ${req.method} ${req.url} - Host: ${req.headers.host}`);
     res.status(404).render('404', {
         title: '404 - Page Not Found',
         path: req.url
@@ -110,7 +111,7 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
     console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
 });
