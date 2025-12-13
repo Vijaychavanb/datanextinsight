@@ -89,7 +89,7 @@ const db = require('./config/database');
 const blogRoutes = require('./routes/blogRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 
-// Home page route
+// Home page rout
 app.get('/', (req, res) => {
     res.render('home', {
         title: 'Home',
