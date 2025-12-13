@@ -14,7 +14,7 @@
     "mysql",
     "seo"
   ],
-  "author": "",
+  "author": "Datanext Insight",
   "license": "ISC",
   "dependencies": {
     "compression": "^1.8.1",
