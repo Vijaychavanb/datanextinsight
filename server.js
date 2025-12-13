@@ -100,7 +100,7 @@ app.get('/', (req, res) => {
 app.use('/', blogRoutes);
 app.use('/contact', contactRoutes);
 
-// 404 handler
+// 404 handle
 app.use((req, res) => {
     console.warn(`404 for ${req.method} ${req.url} - Host: ${req.headers.host}`);
     res.status(404).render('404', {
