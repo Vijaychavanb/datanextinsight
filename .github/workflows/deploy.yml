@@ -28,8 +28,11 @@ jobs:
             echo "➡️ Remove old modules and lock file"
             rm -rf node_modules package-lock.json
 
-            echo "➡️ Install dependencies using system Node"
-            /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
+            echo "➡️ Load NodeJS 16 environment"
+            source /opt/cpanel/ea-nodejs16/enable
+
+            echo "➡️ Install dependencies"
+            npm install --omit=dev
 
             echo "➡️ Restart PM2 app"
             pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
