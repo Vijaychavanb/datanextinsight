@@ -1,10 +1,16 @@
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
+const { generateOrganizationSchema, generateBlogPostSchema, generateWebsiteSchema, generateBreadcrumbSchema } = require('../utils/schema');
 
 exports.getHome = async (req, res) => {
     try {
         const featuredBlogs = await Blog.getFeatured(3);
         const latestBlogs = await Blog.getLatest(6);
+
+        const jsonLdSchema = [
+            generateOrganizationSchema(),
+            generateWebsiteSchema()
+        ];
 
         res.render('home', {
             title: 'Home - DataNext Blogs',
@@ -12,6 +18,7 @@ exports.getHome = async (req, res) => {
             keywords: 'blog, technology, articles, news',
             canonicalUrl: `${process.env.APP_URL}/`,
             ogType: 'website',
+            jsonLdSchema: jsonLdSchema[0], // Use first schema, or combine if needed
             featuredBlogs,
             latestBlogs
         });
@@ -76,14 +83,28 @@ exports.getSingleBlog = async (req, res) => {
         blog.tags = tags;
         const metaDesc = blog.meta_description || (blog.description ? blog.description.replace(/<[^>]*>/g, '').substring(0, 160) : '');
 
+        // Generate JSON-LD schema for the blog post
+        const blogUrl = `${process.env.APP_URL}/blog/${blog.slug || blog.id}`;
+        const jsonLdSchema = generateBlogPostSchema(blog, blogUrl);
+
+        // Generate breadcrumb schema
+        const breadcrumbSchema = generateBreadcrumbSchema([
+            { name: 'Home', url: process.env.APP_URL },
+            { name: 'Blogs', url: `${process.env.APP_URL}/blogs` },
+            { name: blog.category_name || 'Category', url: `${process.env.APP_URL}/blogs?category=${blog.category_slug}` },
+            { name: blog.title, url: blogUrl }
+        ], blogUrl);
+
         res.render('blog-single', {
             title: `${blog.title} - DataNext Blogs`,
             description: metaDesc,
             keywords: blog.meta_keywords || tags.join(', '),
             author: blog.website || 'DataNext Research',
-            canonicalUrl: `${process.env.APP_URL}/blog/${blog.slug || blog.id}`,
+            canonicalUrl: blogUrl,
             ogType: 'article',
             ogImage: blog.image || `${process.env.APP_URL}/images/default-og.jpg`,
+            jsonLdSchema: jsonLdSchema, // Use blog post schema
+            breadcrumbSchema: breadcrumbSchema,
             blog,
             relatedBlogs,
             categories

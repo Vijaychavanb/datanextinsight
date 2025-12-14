@@ -8,6 +8,13 @@
     <meta name="theme-color" content="#2563eb">
     <meta name="color-scheme" content="light">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <!-- Google & Bing Verification Tags -->
+    <meta name="google-site-verification" content="<%= process.env.GOOGLE_SITE_VERIFICATION || '' %>">
+    <meta name="msvalidate.01" content="<%= process.env.BING_SITE_VERIFICATION || '' %>">
+    <!-- Additional SEO Meta Tags -->
+    <meta name="language" content="English">
+    <meta name="revisit-after" content="7 days">
+    <meta name="distribution" content="global">
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
@@ -80,6 +87,13 @@
                 <% if (typeof additionalHead !=='undefined' ) { %>
                     <%- additionalHead %>
                         <% } %>
+
+                <!-- JSON-LD Structured Data -->
+                <% if (typeof jsonLdSchema !== 'undefined' && jsonLdSchema) { %>
+                    <script type="application/ld+json">
+                        <%- JSON.stringify(jsonLdSchema) %>
+                    </script>
+                    <% } %>
 </head>
 
 <body>

@@ -3,6 +3,28 @@
     <!-- LCP Image for discoverability -->
     <img src="/images/blog-detail-hero.jpg" alt="Blog Post" class="hidden" fetchpriority="high" decoding="async"
         width="1500" height="582">
+    
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="Breadcrumb" class="absolute top-0 left-0 right-0 bg-black bg-opacity-30">
+        <div class="container mx-auto px-4 max-w-7xl py-2">
+            <ol class="flex flex-wrap gap-2 text-sm text-blue-100">
+                <li><a href="/" class="hover:text-white transition">Home</a></li>
+                <li>/</li>
+                <li><a href="/blogs" class="hover:text-white transition">Blogs</a></li>
+                <li>/</li>
+                <li><a href="/blogs?category=<%= blog.category_slug %>" class="hover:text-white transition"><%= blog.category_name || 'Category' %></a></li>
+                <li>/</li>
+                <li class="text-white font-semibold" aria-current="page"><%= blog.title.substring(0, 50) %>...</li>
+            </ol>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb JSON-LD Schema -->
+    <% if (typeof breadcrumbSchema !== 'undefined' && breadcrumbSchema) { %>
+        <script type="application/ld+json">
+            <%- JSON.stringify(breadcrumbSchema) %>
+        </script>
+    <% } %>
     <div class="absolute inset-0 bg-black bg-opacity-50"></div>
     <div class="absolute inset-0 opacity-15">
         <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>

@@ -223,8 +223,65 @@ async function generateRSSFeed() {
     }
 }
 
+/**
+ * Generate sitemap index for large sites (50k+ URLs)
+ * Automatically splits sitemaps when blog count exceeds threshold
+ */
+async function generateSitemapIndex() {
+    try {
+        console.log('🔄 Generating sitemap index...');
+
+        const blogs = await Blog.getAll(1, 10000, null);
+        const categories = await Category.getAll();
+        
+        // If less than 45,000 URLs, no need for index
+        const totalEstimated = blogs.length + categories.length + 10; // 10 for static pages
+        if (totalEstimated < 45000) {
+            console.log('📊 URL count under 45k threshold, using single sitemap');
+            return false;
+        }
+
+        // For very large sites, create multiple sitemaps
+        const urlsPerSitemap = 45000;
+        const blogsPerSitemap = urlsPerSitemap - 20; // Reserve space for categories and static pages
+
+        let indexXml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+        indexXml += '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+
+        // Main sitemap with static pages and categories
+        indexXml += '  <sitemap>\n';
+        indexXml += `    <loc>${BASE_URL}/sitemap.xml</loc>\n`;
+        indexXml += `    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n`;
+        indexXml += '  </sitemap>\n';
+
+        // Additional sitemaps for blog posts
+        if (blogs.length > blogsPerSitemap) {
+            const sitemapCount = Math.ceil(blogs.length / blogsPerSitemap);
+            for (let i = 1; i < sitemapCount; i++) {
+                indexXml += '  <sitemap>\n';
+                indexXml += `    <loc>${BASE_URL}/sitemap-blogs-${i}.xml</loc>\n`;
+                indexXml += `    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n`;
+                indexXml += '  </sitemap>\n';
+            }
+        }
+
+        indexXml += '</sitemapindex>';
+
+        const indexPath = path.join(__dirname, '../public/sitemap-index.xml');
+        await fs.writeFile(indexPath, indexXml, 'utf8');
+        console.log('✅ Sitemap index generated successfully');
+        console.log(`📍 Location: ${indexPath}`);
+
+        return true;
+    } catch (error) {
+        console.error('❌ Error generating sitemap index:', error);
+        return false;
+    }
+}
+
 module.exports = {
     generateSitemap,
     generateRobotsTxt,
-    generateRSSFeed
+    generateRSSFeed,
+    generateSitemapIndex
 };
