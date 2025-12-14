@@ -82,15 +82,13 @@ app.set('layout', 'layout');
 app.set('layout extractScripts', true);
 app.set('layout extractStyles', true);
 
-// Database connection
-const db = require('./config/database');
-
 // Routes
 const blogRoutes = require('./routes/blogRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 
 // Home page route
 app.get('/', (req, res) => {
+    alert('Server is running properly');
     res.render('home', {
         title: 'Home',
         path: req.url
