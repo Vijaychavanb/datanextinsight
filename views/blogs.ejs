@@ -39,7 +39,7 @@
                 <div class="flex-1">
                     <div class="inline-flex items-center gap-2 mb-4">
                         <div class="w-1 h-6 bg-[#0066cc] rounded"></div>
-                        <h3 class="text-lg font-bold text-gray-900">Filter by Category</h3>
+                        <h2 class="text-lg font-bold text-gray-900">Filter by Category</h2>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <!-- All Posts Button -->
@@ -54,10 +54,10 @@
                         </a>
                         <!-- Category Buttons -->
                         <% categories.forEach(cat=> { %>
-                            <a href="/blogs?category=<%= cat.id %>"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 <%= (currentCategory == cat.id || currentCategory == cat.slug) ? 'bg-[#0066cc] text-white shadow-md shadow-blue-300/50 scale-105' : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-[#0066cc] hover:text-[#0066cc]' %>">
+                            <a href="/blogs?category=<%= cat.slug %>"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 <%= (currentCategory == cat.slug) ? 'bg-[#0066cc] text-white shadow-md shadow-blue-300/50 scale-105' : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-[#0066cc] hover:text-[#0066cc]' %>">
                                 <span
-                                    class="inline-flex items-center justify-center w-5 h-5 rounded-full <%= (currentCategory == cat.id || currentCategory == cat.slug) ? 'bg-white bg-opacity-20' : 'bg-[#0066cc] bg-opacity-10' %> text-xs font-semibold">
+                                    class="inline-flex items-center justify-center w-5 h-5 rounded-full <%= (currentCategory == cat.slug) ? 'bg-white bg-opacity-20' : 'bg-[#0066cc] bg-opacity-10' %> text-xs font-semibold">
                                     <%= cat.blog_count %>
                                 </span>
                                 <%= cat.name %>

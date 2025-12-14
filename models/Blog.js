@@ -27,7 +27,7 @@ class Blog {
         const params = [];
 
         if (category) {
-            query += ' AND blogs.categoryId = ?';
+            query += ' AND categories.slug = ?';
             params.push(category);
         }
 
@@ -50,7 +50,7 @@ class Blog {
         const params = [];
 
         if (category) {
-            query += ' AND blogs.categoryId = ?';
+            query += ' AND categories.slug = ?';
             params.push(category);
         }
 
