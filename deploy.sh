@@ -68,7 +68,7 @@ fi
 
 # Build Tailwind CSS for production
 print_step "Building Tailwind CSS for production..."
-npm run build:css
+npx tailwindcss -i ./public/css/input.css -o ./public/css/style.css
 
 if [ $? -eq 0 ]; then
     echo -e "${GREEN}✓${NC} Tailwind CSS built successfully"

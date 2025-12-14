@@ -35,7 +35,7 @@ jobs:
             $NPM_BIN install --omit=dev
 
             echo "➡️ Build Tailwind CSS for production"
-            $NPM_BIN run build:css
+            npx tailwindcss -i ./public/css/input.css -o ./public/css/style.css
 
             echo "➡️ Restart app with PM2"
             $PM2_BIN restart datanextblogs || $PM2_BIN start server.js --name datanextblogs
