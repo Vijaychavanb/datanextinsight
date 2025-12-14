@@ -1,19 +1,16 @@
+Options -Indexes
 DirectoryIndex disabled
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
 
-    # 1️⃣ Redirect explicit /index.php requests to /
-    RewriteCond %{THE_REQUEST} \s/index\.php[\s?]
-    RewriteRule ^index\.php$ / [R=301,L]
+    RewriteRule ^$ http://127.0.0.1:3000/ [P,L]
 
-    # 2️⃣ Skip rewriting for real files & directories
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # 3️⃣ Proxy everything else to Node.js
     RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
 </IfModule>
 
