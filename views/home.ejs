@@ -1,10 +1,6 @@
-<!-- Hero Section -->
 <div class="relative min-h-96 md:h-96 overflow-hidden flex items-center py-16 md:py-0"
-    style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-size: cover; background-position: center; background-attachment: fixed;">
-    <!-- Dark Overlay -->
+    style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-image: url('/images/blog-detail-hero.webp'), linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-size: cover; background-position: center; background-attachment: fixed;">
     <div class="absolute inset-0 bg-black bg-opacity-40"></div>
-
-    <!-- Decorative background elements -->
     <div class="absolute inset-0 opacity-15">
         <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
         <div
@@ -13,8 +9,6 @@
         <div class="absolute bottom-0 left-1/2 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl animation-float"
             style="animation-delay: 2s;"></div>
     </div>
-
-    <!-- Hero Content -->
     <div class="relative container mx-auto px-4 max-w-7xl z-10 w-full">
         <div class="max-w-2xl">
             <div class="mb-6 inline-block">
@@ -42,8 +36,6 @@
         </div>
     </div>
 </div>
-
-<!-- Featured Posts Section -->
 <section class="py-16">
     <div class="container mx-auto px-4 max-w-7xl">
         <div class="mb-12">
@@ -53,7 +45,6 @@
             </div>
             <p class="text-gray-600 text-lg">Hand-picked articles and stories worth reading</p>
         </div>
-
         <% if (featuredBlogs && featuredBlogs.length> 0) { %>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <% featuredBlogs.forEach(blog=> { %>
@@ -67,8 +58,6 @@
                 <% } %>
     </div>
 </section>
-
-<!-- Latest Posts Section -->
 <section class="py-16 bg-gray-50">
     <div class="container mx-auto px-4 max-w-7xl">
         <div class="mb-12">
@@ -78,7 +67,6 @@
             </div>
             <p class="text-gray-600 text-lg">The most recent articles from our blog</p>
         </div>
-
         <% if (latestBlogs && latestBlogs.length> 0) { %>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <% latestBlogs.forEach(blog=> { %>
@@ -99,8 +87,6 @@
                     </div>
     </div>
 </section>
-
-<!-- CTA Section -->
 <section class="py-16" style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%);">
     <div class="container mx-auto px-4 max-w-7xl text-center">
         <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">

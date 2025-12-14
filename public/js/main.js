@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     const navToggle = document.getElementById('navToggle');
     const mobileMenu = document.getElementById('mobileMenu');
-
     if (navToggle && mobileMenu) {
         navToggle.addEventListener('click', function() {
             mobileMenu.classList.toggle('hidden');
@@ -9,12 +8,10 @@ document.addEventListener('DOMContentLoaded', function() {
             navToggle.setAttribute('aria-expanded', isExpanded);
         });
     }
-
     const searchInput = document.getElementById('searchInput');
     const searchResults = document.getElementById('searchResults');
     const searchForm = document.getElementById('searchForm');
     let searchTimeout;
-
     if (searchInput) {
         searchInput.addEventListener('focus', function() {
             if (this.value.length > 0) {
@@ -118,7 +115,6 @@ document.addEventListener('DOMContentLoaded', function() {
         progressBar.className = 'fixed top-0 left-0 h-1 bg-primary z-50 transition-all duration-200';
         progressBar.style.width = '0%';
         document.body.appendChild(progressBar);
-
         window.addEventListener('scroll', () => {
             const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
             const scrolled = (window.scrollY / windowHeight) * 100;
@@ -132,7 +128,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const pre = block.parentElement;
         pre.style.position = 'relative';
         pre.appendChild(button);
-
         button.addEventListener('click', () => {
             navigator.clipboard.writeText(block.textContent).then(() => {
                 button.textContent = 'Copied!';
@@ -151,19 +146,12 @@ document.addEventListener('DOMContentLoaded', function() {
 window.addEventListener('scroll', function() {
     const scrollTop = document.getElementById('scrollTop');
     if (scrollTop) {
-        if (window.pageYOffset > 300) {
-            scrollTop.classList.remove('hidden');
-        } else {
-            scrollTop.classList.add('hidden');
-        }
+        window.pageYOffset > 300 ? scrollTop.classList.remove('hidden') : scrollTop.classList.add('hidden');
     }
 });
-function scrollToTop() {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
-}
+document.getElementById('scrollTop').addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
     const gridViewBtn = document.getElementById('gridViewBtn');
     const listViewBtn = document.getElementById('listViewBtn');
     const gridContainer = document.getElementById('gridContainer');

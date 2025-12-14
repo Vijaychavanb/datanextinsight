@@ -1,16 +1,12 @@
 <!doctype html>
-<html ⚡ lang="en">
+<html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
-
-    <!-- AMP Story Required Scripts -->
     <script async src="https://cdn.ampproject.org/v0.js"></script>
     <script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
     <script async custom-element="amp-video" src="https://cdn.ampproject.org/v0/amp-video-0.1.js"></script>
-
-    <!-- Initialize variables -->
     <% let slides=[]; let firstSlideImage='' ; try { slides=typeof story.slides==='string' ? JSON.parse(story.slides) :
         (story.slides || []); if (slides && slides.length> 0 && slides[0].image) {
         firstSlideImage = slides[0].image;
@@ -19,17 +15,12 @@
         slides = [];
         }
         %>
-
         <title>
             <%= story.title %> - DataNext Blogs
         </title>
         <link rel="canonical" href="<%= process.env.APP_URL || 'http://localhost:3000' %>/webstory/<%= story.slug %>">
-
-        <!-- SEO Meta Tags -->
         <meta name="description" content="<%= story.meta_description || story.title %>">
         <meta name="keywords" content="<%= story.meta_keywords || 'web stories, visual content' %>">
-
-        <!-- Open Graph -->
         <meta property="og:type" content="article">
         <meta property="og:title" content="<%= story.meta_title || story.title %>">
         <meta property="og:description" content="<%= story.meta_description || '' %>">
@@ -38,14 +29,10 @@
         <meta property="og:image" content="<%= firstSlideImage %>">
         <meta property="article:published_time" content="<%= story.published_at || story.createdAt %>">
         <meta property="article:author" content="DataNext Insights">
-
-        <!-- Twitter Card -->
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="<%= story.meta_title || story.title %>">
         <meta name="twitter:description" content="<%= story.meta_description || '' %>">
         <meta name="twitter:image" content="<%= firstSlideImage %>">
-
-        <!-- AMP Boilerplate -->
         <style amp-boilerplate>
             body {
                 -webkit-animation: -amp-start 8s steps(1, end) 0s 1 normal both;
@@ -114,8 +101,6 @@
                 }
             </style>
         </noscript>
-
-        <!-- Custom Styles -->
         <style amp-custom>
             amp-story {
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -161,15 +146,12 @@
     <amp-story standalone title="<%= story.title %>" publisher="DataNext Insights"
         publisher-logo-src="<%= process.env.APP_URL || 'http://localhost:3000' %>/images/logo.png"
         poster-portrait-src="<%= firstSlideImage %>">
-
-        <!-- Cover Page -->
         <amp-story-page id="cover">
             <amp-story-grid-layer template="fill">
                 <amp-img src="<%= firstSlideImage %>" width="720" height="1280" layout="responsive"
                     alt="<%= story.title %>">
                 </amp-img>
             </amp-story-grid-layer>
-
             <amp-story-grid-layer template="vertical" class="gradient-overlay">
                 <div class="align-bottom">
                     <% if (story.category) { %>
@@ -188,18 +170,15 @@
                 </div>
             </amp-story-grid-layer>
         </amp-story-page>
-
         <% if (slides && slides.length> 0) {
             slides.forEach((slide, index) => {
             %>
-            <!-- Slide <%= index + 1 %> -->
             <amp-story-page id="slide-<%= index + 1 %>">
                 <amp-story-grid-layer template="fill">
                     <amp-img src="<%= slide.image %>" width="720" height="1280" layout="responsive"
                         alt="<%= slide.title || story.title %>">
                     </amp-img>
                 </amp-story-grid-layer>
-
                 <amp-story-grid-layer template="vertical" class="gradient-overlay">
                     <div class="align-bottom">
                         <% if (slide.title) { %>
@@ -216,27 +195,21 @@
                 </amp-story-grid-layer>
             </amp-story-page>
             <% }); } %>
-
-                <!-- End Page with CTA -->
                 <amp-story-page id="end-page">
                     <amp-story-grid-layer template="fill">
                         <amp-img src="<%= story.cover_image || story.featured_image %>" width="720" height="1280"
                             layout="responsive" style="opacity: 0.3" alt="<%= story.title %>">
                         </amp-img>
                     </amp-story-grid-layer>
-
                     <amp-story-grid-layer template="vertical">
                         <div class="align-center">
                             <h2 class="story-title">Thanks for Reading!</h2>
                             <p class="story-text">Discover more stories on DataNext Blogs</p>
                         </div>
                     </amp-story-grid-layer>
-
                     <amp-story-page-attachment layout="nodisplay" href="/webstories" data-cta-text="View More Stories">
                     </amp-story-page-attachment>
                 </amp-story-page>
-
-                <!-- Bookend (Related Stories) -->
                 <amp-story-bookend layout="nodisplay">
                     <script type="application/json">
                 {
@@ -263,8 +236,6 @@
             </script>
                 </amp-story-bookend>
     </amp-story>
-
-    <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",

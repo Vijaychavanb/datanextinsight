@@ -8,14 +8,10 @@
     <meta name="theme-color" content="#2563eb">
     <meta name="color-scheme" content="light">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-
-    <!-- Performance & Resource Hints -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="dns-prefetch" href="https://images.unsplash.com">
-
-    <!-- SEO Meta Tags -->
     <title>
         <%= typeof title !=='undefined' ? title : 'DataNext Blogs' %>
     </title>
@@ -24,8 +20,6 @@
     <meta name="keywords" content="<%= typeof keywords !== 'undefined' ? keywords : 'blog, articles, technology' %>">
     <meta name="author" content="<%= typeof author !== 'undefined' ? author : 'DataNext' %>">
     <link rel="canonical" href="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : '' %>">
-
-    <!-- Open Graph Meta Tags for Social Media -->
     <meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'DataNext Blogs' %>">
     <meta property="og:description"
         content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
@@ -33,25 +27,16 @@
     <meta property="og:url" content="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : '' %>">
     <meta property="og:type" content="<%= typeof ogType !== 'undefined' ? ogType : 'website' %>">
     <meta property="og:site_name" content="DataNext Insights">
-
-    <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<%= typeof title !== 'undefined' ? title : 'DataNext Blogs' %>">
     <meta name="twitter:description"
         content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
     <meta name="twitter:image" content="<%= typeof ogImage !== 'undefined' ? ogImage : '/images/default-og.jpg' %>">
     <meta name="twitter:creator" content="@datanext">
-
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/images/favicon.png">
-    <link rel="alternate icon" href="/images/favicon.png">
     <link rel="apple-touch-icon" href="/images/favicon.png">
-
-    <!-- Google Fonts - Inter (Modern, Professional) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -68,33 +53,22 @@
             }
         }
     </script>
-
-    <!-- Custom Styles -->
     <link rel="stylesheet" href="/css/style.css">
-
-    <!-- Additional head content -->
     <% if (typeof additionalHead !=='undefined' ) { %>
         <%- additionalHead %>
             <% } %>
 </head>
 
 <body>
-    <!-- Skip to main content for keyboard users -->
     <a href="#main-content"
         class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-primary focus:text-white focus:top-0 focus:left-0">Skip
         to main content</a>
-
     <%- include('partials/header') %>
-
         <main id="main-content" role="main">
             <%- body %>
         </main>
-
         <%- include('partials/footer') %>
-
-            <!-- Scripts -->
             <script src="/js/main.js"></script>
-
             <% if (typeof additionalScripts !=='undefined' ) { %>
                 <%- additionalScripts %>
                     <% } %>

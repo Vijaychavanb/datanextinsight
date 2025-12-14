@@ -1,7 +1,6 @@
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
 
-// Home page
 exports.getHome = async (req, res) => {
     try {
         const featuredBlogs = await Blog.getFeatured(3);
@@ -25,13 +24,11 @@ exports.getHome = async (req, res) => {
     }
 };
 
-// All blogs page
 exports.getAllBlogs = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = 12;
         const category = req.query.category || null;
-
         const blogs = await Blog.getAll(page, limit, category);
         const totalBlogs = await Blog.getCount(category);
         const totalPages = Math.ceil(totalBlogs / limit);
@@ -58,12 +55,10 @@ exports.getAllBlogs = async (req, res) => {
     }
 };
 
-// Single blog page
 exports.getSingleBlog = async (req, res) => {
     try {
         const slug = req.params.slug;
         const blog = await Blog.getBySlug(slug);
-
         if (!blog) {
             return res.status(404).render('404', {
                 title: '404 - Blog Not Found',
@@ -71,24 +66,14 @@ exports.getSingleBlog = async (req, res) => {
             });
         }
 
-        // Increment view count
         await Blog.incrementViews(blog.id);
-
-        // Get related blogs
         const relatedBlogs = await Blog.getRelated(blog.categoryId, blog.id, 3);
-
-        // Get all categories for sidebar
         const categories = await Category.getAll();
-
-        // Parse tags from tag_names (comma-separated string from GROUP_CONCAT)
         let tags = [];
         if (blog.tag_names) {
             tags = blog.tag_names.split(', ').filter(tag => tag);
         }
-
         blog.tags = tags;
-
-        // Extract text from HTML description for meta
         const metaDesc = blog.meta_description || (blog.description ? blog.description.replace(/<[^>]*>/g, '').substring(0, 160) : '');
 
         res.render('blog-single', {
@@ -112,15 +97,12 @@ exports.getSingleBlog = async (req, res) => {
     }
 };
 
-// Search blogs
 exports.searchBlogs = async (req, res) => {
     try {
         const searchTerm = req.query.q || '';
-
         if (!searchTerm) {
             return res.redirect('/blogs');
         }
-
         const blogs = await Blog.search(searchTerm, 20);
         const categories = await Category.getAll();
 
@@ -143,7 +125,6 @@ exports.searchBlogs = async (req, res) => {
     }
 };
 
-// Real-time search API
 exports.realtimeSearch = async (req, res) => {
     try {
         const searchTerm = req.query.q || '';
@@ -151,25 +132,21 @@ exports.realtimeSearch = async (req, res) => {
         if (!searchTerm || searchTerm.length < 2) {
             return res.json([]);
         }
-
         const blogs = await Blog.search(searchTerm, 8);
-
-        // Return JSON with limited data for dropdown
         const results = blogs.map(blog => ({
             id: blog.id,
             title: blog.title,
             slug: blog.slug,
-            excerpt: blog.description ? blog.description.substring(0, 100) + '...' : '',
             category: blog.category,
             image: blog.image
         }));
-
         res.json(results);
     } catch (error) {
         console.error('Error in realtimeSearch:', error);
         res.json([]);
     }
-};// Categories page
+};
+
 exports.getCategories = async (req, res) => {
     try {
         const categories = await Category.getAll();

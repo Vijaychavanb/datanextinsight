@@ -4,17 +4,9 @@
             <div class="nav-brand flex items-center gap-2">
                 <a href="/" class="flex items-center gap-2 hover:opacity-90 transition"
                     aria-label="DataNext Insights Home">
-                    <!-- Logo Image -->
-                    <img src="/images/logo.png" alt="DataNext Insights Logo" class="h-12 w-auto">
-                    <!-- Brand name -->
-                    <div class="flex flex-col leading-tight hidden sm:block">
-                        <span class="text-lg font-bold" style="color: #003d7a;">DataNext</span>
-                        <span class="text-xs font-semibold" style="color: #0066cc;">INSIGHTS</span>
-                    </div>
+                    <img src="/images/logo.webp" alt="DataNext Insights Logo" class="h-12 w-auto">
                 </a>
             </div>
-
-            <!-- Desktop Menu -->
             <ul class="hidden md:flex space-x-1 items-center" role="menubar">
                 <li>
                     <a href="/"
@@ -46,8 +38,6 @@
                         Contact
                     </a>
                 </li>
-
-                <!-- Search Bar with Dropdown -->
                 <li class="relative ml-4 pl-4 border-l border-gray-300">
                     <div class="search-container">
                         <form action="/search" method="GET" id="searchForm" class="relative flex items-center">
@@ -62,8 +52,6 @@
                                 </svg>
                             </button>
                         </form>
-
-                        <!-- Real-time Search Results Dropdown -->
                         <div id="searchResults"
                             class="hidden absolute top-full right-0 bg-white border-2 border-gray-300 rounded-lg shadow-lg mt-1 z-50 max-h-96 overflow-y-auto w-80 max-w-screen-sm">
                             <div class="p-4">
@@ -73,8 +61,6 @@
                     </div>
                 </li>
             </ul>
-
-            <!-- Mobile Menu Button -->
             <button
                 class="md:hidden text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0066cc] focus:ring-offset-2 p-2 hover:bg-blue-50 rounded-lg transition"
                 id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
@@ -84,8 +70,6 @@
                 </svg>
             </button>
         </div>
-
-        <!-- Mobile Menu -->
         <ul class="hidden md:hidden mt-4 space-y-2" id="mobileMenu" role="menu" aria-label="Mobile navigation">
             <li role="none">
                 <a href="/"
@@ -115,9 +99,6 @@
                     Web Stories
                 </a>
             </li>
-            <li role="none"><a href="/about"
-                    class="block px-4 py-2 text-gray-700 hover:text-[#0066cc] hover:bg-blue-50 rounded-lg transition font-medium"
-                    role="menuitem">About</a></li>
             <li role="none"><a href="/contact"
                     class="block px-4 py-2 text-gray-700 hover:text-[#0066cc] hover:bg-blue-50 rounded-lg transition font-medium"
                     role="menuitem">Contact</a></li>
