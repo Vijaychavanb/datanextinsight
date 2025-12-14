@@ -1,6 +1,9 @@
 <div class="relative h-56 overflow-hidden"
-    style="background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, #003d7a 0%, #0066cc 100%); background-size: cover; background-position: center; background-attachment: fixed;">
-    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+    style="background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, rgba(0, 30, 60, 0.85) 0%, rgba(0, 50, 100, 0.85) 100%); background-size: cover; background-position: center; background-attachment: fixed;">
+    <!-- LCP Image for discoverability -->
+    <img src="/images/blog-detail-hero.jpg" alt="Web Stories" class="hidden" fetchpriority="high" decoding="async"
+        width="1920" height="768">
+    <div class="absolute inset-0 bg-black bg-opacity-50"></div>
     <div class="absolute inset-0 opacity-15">
         <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
         <div
@@ -11,7 +14,7 @@
     </div>
     <div class="relative container mx-auto px-4 h-full flex flex-col justify-center max-w-7xl z-10">
         <div class="max-w-3xl">
-            <h1 class="text-4xl md:text-5xl lg:text-5xl font-bold text-white mb-3 leading-tight drop-shadow-lg">
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 leading-tight drop-shadow-lg">
                 Web Stories
             </h1>
             <p class="text-lg text-blue-100 drop-shadow">Discover engaging visual stories and insights</p>
@@ -23,7 +26,7 @@
         <% if (stories && stories.length> 0) { %>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
                 <% stories.forEach(story=> { %>
-                    <a href="/webstory/<%= story.slug || story.id %>" class="group block">
+                    <a href="/webstories/<%= story.slug || story.id %>" class="group block">
                         <div
                             class="relative aspect-[9/16] rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 bg-gray-200">
                             <% const slides=typeof story.slides==='string' ? JSON.parse(story.slides) : story.slides;
