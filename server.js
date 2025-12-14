@@ -94,6 +94,12 @@ app.get('/', (req, res) => {
         path: req.url
     });
 });
+app.use((req, res, next) => {
+  if (req.path === '/index.php') {
+    return res.redirect(301, '/');
+  }
+  next();
+});
 
 app.use('/', blogRoutes);
 app.use('/contact', contactRoutes);
