@@ -1,10 +1,10 @@
 /**
  * Image Optimization Utility
- * 
+ *
  * This utility provides functions to optimize images for web use.
  * It can be used to process uploaded images to reduce file size
  * while maintaining quality.
- * 
+ *
  * To use this utility:
  * 1. Install sharp: npm install sharp
  * 2. Import and use in your upload handler
@@ -16,7 +16,7 @@ const path = require('path');
 /**
  * Optimize image for web use
  * Requires 'sharp' to be installed: npm install sharp
- * 
+ *
  * @param {Buffer|string} inputImage - Image buffer or file path
  * @param {Object} options - Optimization options
  * @returns {Promise<Buffer>} - Optimized image buffer
@@ -78,7 +78,7 @@ async function optimizeImage(inputImage, options = {}) {
 
 /**
  * Get image dimensions
- * 
+ *
  * @param {Buffer|string} inputImage - Image buffer or file path
  * @returns {Promise<Object>} - Object with width and height
  */
@@ -100,7 +100,7 @@ async function getImageDimensions(inputImage) {
 /**
  * Create responsive image sizes
  * Generates multiple sizes for responsive images
- * 
+ *
  * @param {Buffer|string} inputImage - Image buffer or file path
  * @param {Array<number>} widths - Array of desired widths
  * @returns {Promise<Object>} - Object with size variants as buffers

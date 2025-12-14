@@ -39,7 +39,7 @@ console.log('🖼️  Starting image optimization...\n');
 
 images.forEach(img => {
     const filePath = path.join(imagesDir, img.name);
-    
+
     if (!fs.existsSync(filePath)) {
         console.log(`⚠️  File not found: ${img.name}`);
         return;
@@ -48,17 +48,17 @@ images.forEach(img => {
     try {
         const stat = fs.statSync(filePath);
         const originalSize = (stat.size / 1024).toFixed(2);
-        
+
         console.log(`📦 Optimizing: ${img.name}`);
         console.log(`   Description: ${img.description}`);
         console.log(`   Original size: ${originalSize} KiB`);
-        
+
         // Note: This requires ImageMagick to be installed
         // For now, just provide instructions
         console.log(`   Command to optimize:`);
         console.log(`   convert ${img.name} -quality ${img.targetQuality} -resize ${img.maxWidth}x ${img.name}`);
         console.log('');
-        
+
     } catch (error) {
         console.error(`❌ Error processing ${img.name}:`, error.message);
     }
