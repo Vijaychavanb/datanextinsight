@@ -66,17 +66,6 @@ else
     exit 1
 fi
 
-# Build Tailwind CSS for production
-print_step "Building Tailwind CSS for production..."
-npx tailwindcss -i ./public/css/input.css -o ./public/css/style.css
-
-if [ $? -eq 0 ]; then
-    echo -e "${GREEN}✓${NC} Tailwind CSS built successfully"
-else
-    print_error "Failed to build Tailwind CSS"
-    exit 1
-fi
-
 # Test database connection
 print_step "Testing database connection..."
 node -e "
