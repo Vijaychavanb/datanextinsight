@@ -6,6 +6,9 @@ const morgan = require('morgan');
 const expressLayouts = require('express-ejs-layouts');
 require('dotenv').config();
 
+// Import sitemap generator
+const { generateSitemap, generateRobotsTxt } = require('./utils/sitemap');
+
 console.log('Server starting soon and works...');
 
 const app = express();
@@ -90,7 +93,16 @@ app.use((err, req, res, next) => {
     });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, '0.0.0.0', async () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
     console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
+
+    // Generate sitemap and robots.txt on server startup
+    try {
+        await generateSitemap();
+        await generateRobotsTxt();
+        console.log('✅ SEO files ready');
+    } catch (error) {
+        console.error('⚠️ Failed to generate SEO files:', error);
+    }
 });

@@ -1,0 +1,20 @@
+# Robots.txt for DataNext Insights
+User-agent: *
+Allow: /
+Allow: /blogs
+Allow: /categories
+Allow: /webstories
+Allow: /contact
+Allow: /blog/
+Disallow: /admin
+Disallow: /private
+Disallow: /api/
+Disallow: /*.json$
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+
+# Sitemaps
+Sitemap: http://localhost:3000/sitemap.xml
+
+# Crawl delay
+Crawl-delay: 1
