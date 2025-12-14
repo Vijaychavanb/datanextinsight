@@ -33,7 +33,7 @@ jobs:
 
             echo "➡️ Install dependencies (Node 16)"
             $NPM_BIN install --omit=dev
-
+            $NPM_BIN run build:css
             echo "➡️ Restart app with PM2"
             $PM2_BIN restart datanextblogs || $PM2_BIN start server.js --name datanextblogs
             $PM2_BIN save
