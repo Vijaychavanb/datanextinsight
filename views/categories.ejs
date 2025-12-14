@@ -1,13 +1,8 @@
-<!-- Hero Section -->
 <div class="relative h-56 overflow-hidden"
     style="background-image: url('/images/blog-detail-hero.jpg'), linear-gradient(135deg, rgba(0, 30, 60, 0.85) 0%, rgba(0, 50, 100, 0.85) 100%); background-size: cover; background-position: center; background-attachment: fixed;">
-    <!-- LCP Image for discoverability -->
     <img src="/images/blog-detail-hero.jpg" alt="Browse by Category" class="hidden" fetchpriority="high"
         decoding="async" width="1500" height="582">
-    <!-- Dark Overlay -->
     <div class="absolute inset-0 bg-black bg-opacity-50"></div>
-
-    <!-- Decorative background elements -->
     <div class="absolute inset-0 opacity-15">
         <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
         <div
@@ -16,8 +11,6 @@
         <div class="absolute bottom-0 left-1/2 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl animation-float"
             style="animation-delay: 2s;"></div>
     </div>
-
-    <!-- Hero Content -->
     <div class="relative container mx-auto px-4 h-full flex flex-col justify-center max-w-7xl z-10">
         <div class="max-w-3xl">
             <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 leading-tight drop-shadow-lg">
@@ -27,8 +20,6 @@
         </div>
     </div>
 </div>
-
-<!-- Main Content -->
 <section class="py-16">
     <div class="container mx-auto px-4 max-w-7xl">
         <% if (categories && categories.length> 0) { %>
@@ -36,19 +27,14 @@
                 <% categories.forEach(category=> { %>
                     <a href="/blogs?category=<%= category.slug %>"
                         class="group bg-white rounded-lg shadow-md hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-200 hover:border-[#0066cc]">
-
-                        <!-- Card Header with Icon -->
                         <div
                             class="h-32 bg-gradient-to-br from-[#003d7a] to-[#0066cc] flex items-center justify-center relative overflow-hidden">
-                            <!-- Decorative shapes -->
                             <div
                                 class="absolute w-32 h-32 bg-white opacity-10 rounded-full -top-16 -right-16 group-hover:scale-125 transition-transform duration-300">
                             </div>
                             <div
                                 class="absolute w-24 h-24 bg-white opacity-10 rounded-full bottom-0 -left-12 group-hover:scale-125 transition-transform duration-300">
                             </div>
-
-                            <!-- Category Icon -->
                             <svg class="w-16 h-16 text-white relative z-10" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -56,23 +42,16 @@
                                 </path>
                             </svg>
                         </div>
-
-                        <!-- Card Content -->
                         <div class="p-6 flex flex-col h-full">
-                            <!-- Title -->
                             <h2
                                 class="text-xl font-bold mb-2 text-gray-900 group-hover:text-[#0066cc] transition-colors duration-200">
                                 <%= category.name %>
                             </h2>
-
-                            <!-- Description -->
                             <% if (category.description) { %>
                                 <p class="text-gray-600 text-sm mb-4 flex-grow line-clamp-2">
                                     <%= category.description %>
                                 </p>
                                 <% } %>
-
-                                    <!-- Post Count Badge -->
                                     <div class="flex items-center justify-between pt-4 border-t border-gray-200">
                                         <span class="inline-flex items-center gap-2">
                                             <svg class="w-4 h-4 text-[#0066cc]" fill="currentColor" viewBox="0 0 20 20">
@@ -94,8 +73,6 @@
                     </a>
                     <% }) %>
             </div>
-
-            <!-- Categories Stats -->
             <div class="mt-16 pt-12 border-t border-gray-200">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
                     <div class="p-6">
@@ -125,7 +102,6 @@
                     </div>
                 </div>
             </div>
-
             <% } else { %>
                 <div class="text-center py-16">
                     <svg class="w-20 h-20 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor"
