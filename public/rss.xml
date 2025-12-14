@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>DataNext Insights - Market Research &amp; Business Intelligence</title>
+    <link>http://localhost:3000</link>
+    <description>Latest market research reports, industry analysis, and business intelligence from DataNext Insights</description>
+    <lastBuildDate>Sun, 14 Dec 2025 13:14:26 GMT</lastBuildDate>
+    <language>en-us</language>
+    <atom:link href="http://localhost:3000/rss.xml" rel="self" type="application/rss+xml" />
+    <image>
+      <title>DataNext Insights</title>
+      <url>http://localhost:3000/images/logo.png</url>
+      <link>http://localhost:3000</link>
+    </image>
+    <item>
+      <title>Overview of the Plant-Based Proteins Market | 2024 - 2031</title>
+      <link>http://localhost:3000/blog/overview-of-the-plant-based-proteins-market-2024-2031</link>
+      <guid isPermaLink="true">http://localhost:3000/blog/overview-of-the-plant-based-proteins-market-2024-2031</guid>
+      <pubDate>Sun, 07 Dec 2025 00:29:05 GMT</pubDate>
+      <author>DataNext Insights</author>
+      <category>Aerospace and Defense</category>
+      <description>&lt;p&gt;Meticulous Research&amp;reg;, a leading global market research firm, has published an insightful report titled &amp;ldquo;Plant-based Proteins Market By Type (Soy Proteins, Wheat Proteins, Pea Proteins, Potato Proteins), Form (Solid, Liquid), Source Process (Conventional, Organic), and Appl</description>
+      <enclosure url="https://datanextresearch.com/public/assets/images/blogs/overview-of-the-plant-based-proteins-market-2024-2031-1765714065.webp" type="image/webp" />
+    </item>
+  </channel>
+</rss>

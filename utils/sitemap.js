@@ -131,7 +131,100 @@ Crawl-delay: 1
     }
 }
 
+/**
+ * Generate RSS feed with latest blog posts
+ */
+async function generateRSSFeed() {
+    try {
+        console.log('🔄 Generating RSS feed...');
+
+        // Get latest blogs (limit to 50 for RSS)
+        const blogs = await Blog.getAll(1, 50, null);
+
+        // Start building RSS
+        let rss = '<?xml version="1.0" encoding="UTF-8"?>\n';
+        rss += '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">\n';
+        rss += '  <channel>\n';
+        rss += '    <title>DataNext Insights - Market Research &amp; Business Intelligence</title>\n';
+        rss += `    <link>${BASE_URL}</link>\n`;
+        rss += '    <description>Latest market research reports, industry analysis, and business intelligence from DataNext Insights</description>\n';
+        rss += `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n`;
+        rss += `    <language>en-us</language>\n`;
+        rss += `    <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />\n`;
+        rss += `    <image>\n`;
+        rss += `      <title>DataNext Insights</title>\n`;
+        rss += `      <url>${BASE_URL}/images/logo.png</url>\n`;
+        rss += `      <link>${BASE_URL}</link>\n`;
+        rss += `    </image>\n`;
+
+        // Add blog posts to RSS
+        if (blogs && blogs.length > 0) {
+            blogs.forEach(blog => {
+                const pubDate = blog.createdAt
+                    ? new Date(blog.createdAt).toUTCString()
+                    : new Date().toUTCString();
+
+                // Escape special XML characters
+                const title = (blog.title || '').replace(/[<>&'"]/g, (char) => {
+                    const escaped = {
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '&': '&amp;',
+                        "'": '&apos;',
+                        '"': '&quot;'
+                    };
+                    return escaped[char] || char;
+                });
+
+                const description = (blog.description || blog.content || '').replace(/[<>&'"]/g, (char) => {
+                    const escaped = {
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '&': '&amp;',
+                        "'": '&apos;',
+                        '"': '&quot;'
+                    };
+                    return escaped[char] || char;
+                }).substring(0, 300); // Limit description to 300 chars
+
+                const link = `${BASE_URL}/blog/${blog.slug || blog.id}`;
+                const author = blog.author || 'DataNext Insights';
+                const category = blog.category_name || blog.category || 'General';
+
+                rss += '    <item>\n';
+                rss += `      <title>${title}</title>\n`;
+                rss += `      <link>${link}</link>\n`;
+                rss += `      <guid isPermaLink="true">${link}</guid>\n`;
+                rss += `      <pubDate>${pubDate}</pubDate>\n`;
+                rss += `      <author>${author}</author>\n`;
+                rss += `      <category>${category}</category>\n`;
+                rss += `      <description>${description}</description>\n`;
+                if (blog.image) {
+                    rss += `      <enclosure url="${blog.image}" type="image/webp" />\n`;
+                }
+                rss += '    </item>\n';
+            });
+        }
+
+        rss += '  </channel>\n';
+        rss += '</rss>';
+
+        // Write RSS to public folder
+        const rssPath = path.join(__dirname, '../public/rss.xml');
+        await fs.writeFile(rssPath, rss, 'utf8');
+        console.log('✅ RSS feed generated successfully');
+        console.log(`📍 Location: ${rssPath}`);
+        console.log(`📰 Total items: ${blogs ? blogs.length : 0}`);
+
+        return true;
+    } catch (error) {
+        console.error('❌ Error generating RSS feed:', error);
+        return false;
+    }
+}
+
 module.exports = {
     generateSitemap,
-    generateRobotsTxt
+    generateRobotsTxt,
+    generateRSSFeed
 };
