@@ -4,6 +4,8 @@ const blogController = require('../controllers/blogController');
 const webstoryController = require('../controllers/webstoryController');
 
 // Home page route handled in server.j
+// Home page
+router.get('/', blogController.getHome);
 
 // All blogs
 router.get('/blogs', blogController.getAllBlogs);
