@@ -17,7 +17,23 @@ jobs:
           username: datanextinsights
           key: ${{ secrets.SSH_KEY }}
           script: |
-            cd /home/datanextinsights/public_html
-            git pull origin master
-            npm install --production
-            pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
+            set -e
+
+            APP_DIR=/home/datanextinsights/public_html
+            NODE_BIN=/opt/cpanel/ea-nodejs16/bin/node
+            NPM_BIN=/opt/cpanel/ea-nodejs16/bin/npm
+            PM2_BIN=/opt/cpanel/ea-nodejs16/bin/pm2
+
+            echo "➡️ Go to app directory"
+            cd $APP_DIR
+
+            echo "➡️ Pull latest code"
+            git fetch origin
+            git reset --hard origin/master
+
+            echo "➡️ Install dependencies (Node 16)"
+            $NPM_BIN install --omit=dev
+
+            echo "➡️ Restart app with PM2"
+            $PM2_BIN restart datanextblogs || $PM2_BIN start server.js --name datanextblogs
+            $PM2_BIN save
