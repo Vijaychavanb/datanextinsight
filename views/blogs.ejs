@@ -41,8 +41,8 @@
                             All Posts
                         </a>
                         <% categories.forEach(cat=> { %>
-                            <a href="/blogs?category=<%= cat.slug || cat.name %>"
-                                class="px-6 py-2 rounded-full font-medium transition <%= currentCategory === cat.slug ? 'bg-[#0066cc] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' %>">
+                            <a href="/blogs?category=<%= cat.id %>"
+                                class="px-6 py-2 rounded-full font-medium transition <%= (currentCategory == cat.id || currentCategory == cat.slug) ? 'bg-[#0066cc] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' %>">
                                 <%= cat.name %>
                             </a>
                             <% }) %>

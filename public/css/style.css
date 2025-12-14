@@ -403,3 +403,69 @@ a:hover {
         width: 100%;
     }
 }
+
+/* Blog Content Styling */
+.blog-content p {
+    margin-bottom: 1rem;
+    line-height: 1.75;
+    color: #333333;
+}
+
+.blog-content h2 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-size: 1.875rem;
+    font-weight: bold;
+    color: #1a1a1a;
+}
+
+.blog-content h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #1a1a1a;
+}
+
+.blog-content h4 {
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #1a1a1a;
+}
+
+.blog-content blockquote {
+    margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 4px solid #0066cc;
+    color: #555555;
+    font-style: italic;
+}
+
+.blog-content ul,
+.blog-content ol {
+    margin-bottom: 1rem;
+    margin-left: 1.5rem;
+}
+
+.blog-content li {
+    margin-bottom: 0.5rem;
+    line-height: 1.75;
+}
+
+.blog-content img {
+    margin: 1.5rem 0;
+    max-width: 100%;
+    height: auto;
+}
+
+.blog-content strong {
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.blog-content em {
+    font-style: italic;
+}
+

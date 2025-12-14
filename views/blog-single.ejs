@@ -195,12 +195,12 @@
                     <ul class="mt-[30px] text-[16px]">
                         <% categories.forEach(function(category) { %>
                             <li class="text-black py-[16px] border-b border-t border-[#D9D9D9]">
-                                <a href="/blogs?category=<%= category.categoryId %>"
+                                <a href="/blogs?category=<%= category.id %>"
                                     class="flex items-center justify-between hover:text-[#0066cc]">
                                     <span>
                                         <%= category.name %>
                                     </span>
-                                    <span>(<%= category.count || '0' %>)</span>
+                                    <span>(<%= category.blog_count || '0' %>)</span>
                                 </a>
                             </li>
                             <% }) %>
