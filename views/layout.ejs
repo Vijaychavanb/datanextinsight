@@ -35,35 +35,52 @@
     <meta name="twitter:creator" content="@datanext">
     <link rel="icon" type="image/svg+xml" href="/images/favicon.png">
     <link rel="apple-touch-icon" href="/images/favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
+    
+    <!-- Critical styles inline for above-the-fold content -->
+    <style>
+        body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        main { display: block; }
+    </style>
+
+    <!-- Preload CSS and fonts -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" as="style">
+    <link rel="preload" href="/css/style.css" as="style">
+
+    <!-- Load CSS asynchronously -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+    </noscript>
+
     <% if (process.env.NODE_ENV==='production' ) { %>
         <!-- Production: Use pre-compiled Tailwind CSS -->
-        <link rel="stylesheet" href="/css/style.css">
-        <% } else { %>
-            <!-- Development: Use Tailwind CDN for convenience -->
-            <script src="https://cdn.tailwindcss.com"></script>
-            <script>
-                tailwind.config = {
-                    theme: {
-                        extend: {
-                            colors: {
-                                primary: '#2563eb',
-                                secondary: '#1e40af',
-                            },
-                            fontFamily: {
-                                sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-                            }
+        <link rel="stylesheet" href="/css/style.css" media="print" onload="this.media='all'">
+        <noscript>
+            <link rel="stylesheet" href="/css/style.css">
+        </noscript>
+    <% } else { %>
+        <!-- Development: Use Tailwind CDN for convenience -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: '#2563eb',
+                            secondary: '#1e40af',
+                        },
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
                         }
                     }
                 }
-            </script>
-            <% } %>
-                <link rel="stylesheet" href="/css/style.css">
-                <link rel="stylesheet" href="/css/style.css">
-                <% if (typeof additionalHead !=='undefined' ) { %>
-                    <%- additionalHead %>
-                        <% } %>
+            }
+        </script>
+    <% } %>
+
+    <% if (typeof additionalHead !=='undefined' ) { %>
+        <%- additionalHead %>
+    <% } %>
 </head>
 
 <body>
