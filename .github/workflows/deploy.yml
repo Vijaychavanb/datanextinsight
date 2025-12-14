@@ -1,5 +1,5 @@
 name: Deploy Node App to InMotion (PM2)
-uses: appleboy/ssh-action@v1
+
 on:
   push:
     branches:
@@ -18,9 +18,6 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           script: |
             cd /home/datanextinsights/public_html
-            git fetch origin
-            git reset --hard origin/master
-            rm -rf node_modules package-lock.json
-            /opt/cpanel/ea-nodejs16/bin/npm install --omit=dev
-            /opt/cpanel/ea-nodejs16/bin/pm2 restart datanextblogs || /opt/cpanel/ea-nodejs16/bin/pm2 start server.js --name datanextblogs
-            /opt/cpanel/ea-nodejs16/bin/pm2 save
+            git pull origin master
+            npm install --production
+            pm2 restart datanextblogs || pm2 start server.js --name datanextblogs
