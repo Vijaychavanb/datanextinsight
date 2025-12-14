@@ -88,12 +88,12 @@
                     <%- additionalHead %>
                         <% } %>
 
-                <!-- JSON-LD Structured Data -->
-                <% if (typeof jsonLdSchema !== 'undefined' && jsonLdSchema) { %>
-                    <script type="application/ld+json">
+                            <!-- JSON-LD Structured Data -->
+                            <% if (typeof jsonLdSchema !=='undefined' && jsonLdSchema) { %>
+                                <script type="application/ld+json">
                         <%- JSON.stringify(jsonLdSchema) %>
                     </script>
-                    <% } %>
+                                <% } %>
 </head>
 
 <body>

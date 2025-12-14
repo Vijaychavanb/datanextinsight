@@ -233,7 +233,7 @@ async function generateSitemapIndex() {
 
         const blogs = await Blog.getAll(1, 10000, null);
         const categories = await Category.getAll();
-        
+
         // If less than 45,000 URLs, no need for index
         const totalEstimated = blogs.length + categories.length + 10; // 10 for static pages
         if (totalEstimated < 45000) {
