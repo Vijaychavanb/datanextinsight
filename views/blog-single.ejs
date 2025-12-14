@@ -27,10 +27,12 @@
             </h1>
             <div class="flex flex-wrap items-center gap-4 text-sm text-blue-100">
                 <div class="flex items-center gap-2 bg-white bg-opacity-15 px-3 py-1 rounded-lg backdrop-blur-sm">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd"
-                            d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v2h16V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h12a1 1 0 100-2H6z"
-                            clip-rule="evenodd"></path>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-calendar-check" viewBox="0 0 16 16">
+                        <path
+                            d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0" />
+                        <path
+                            d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z" />
                     </svg>
                     <time class="font-medium">
                         <%= new Date(blog.createdAt).toLocaleDateString('en-US', { year: 'numeric' , month: 'short' ,
@@ -39,12 +41,12 @@
                 </div>
                 <% if (blog.website) { %>
                     <div class="flex items-center gap-2 bg-white bg-opacity-15 px-3 py-1 rounded-lg backdrop-blur-sm">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd"
-                                d="M4.25 5.5a.75.75 0 00-.5.735v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-8.5a.75.75 0 00-.75-.75h-8.5a.75.75 0 00-.25.015m0 1.5h8.5v8.5h-8.5v-8.5"
-                                clip-rule="evenodd"></path>
-                            <path fill-rule="evenodd" d="M3 4a2 2 0 012-2h8a1 1 0 100-2H5a4 4 0 00-4 4v8a1 1 0 102 0V4z"
-                                clip-rule="evenodd"></path>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-person-add" viewBox="0 0 16 16">
+                            <path
+                                d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                            <path
+                                d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z" />
                         </svg>
                         <span class="font-medium">
                             <%= blog.website %>
@@ -102,7 +104,7 @@
                         <div class="flex flex-wrap gap-2 py-6 border-t border-b border-gray-200 mb-6">
                             <span class="font-semibold text-gray-700 mr-2">Tags:</span>
                             <% blog.tags.forEach(function(tag) { %>
-                                <a href="#"
+                                <a href="/search?q=<%= encodeURIComponent(tag) %>"
                                     class="px-3 py-1 bg-gray-100 hover:bg-blue-100 text-gray-700 hover:text-blue-800 rounded-full text-sm transition-colors">#
                                     <%= tag %>
                                 </a>
@@ -195,7 +197,7 @@
                     <h4
                         class="font-semibold text-[18px] text-black border-b border-[#dddddd] relative pb-[11px] before:content-normal before:absolute before:left-0 before:bottom-0 before:w-[50px] before:h-[2px] before:bg-[#0066cc]">
                         Categories</h4>
-                    <ul class="mt-[30px] text-[16px]">
+                    <ul class="text-[16px]">
                         <% categories.forEach(function(category) { %>
                             <li class="text-black py-[16px] border-b border-t border-[#D9D9D9]">
                                 <a href="/blogs?category=<%= category.id %>"
@@ -258,7 +260,7 @@
                                 Tags</h4>
                             <div class="flex flex-wrap gap-[10px] mt-[30px]">
                                 <% blog.tags.forEach(function(tag) { %>
-                                    <a href="#"
+                                    <a href="/search?q=<%= encodeURIComponent(tag) %>"
                                         class="border border-[#e5e5e5] text-[14px] text-[#181818] px-[12px] py-[5px] rounded-[4px] hover:bg-[#0066cc] hover:border-[#0066cc] hover:text-white">#
                                         <%= tag %>
                                     </a>

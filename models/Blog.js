@@ -223,7 +223,7 @@ class Blog {
     // Search blogs
     static async search(searchTerm, limit = 10) {
         const query = `
-            SELECT
+            SELECT DISTINCT
                 blogs.*,
                 categories.name as category,
                 categories.slug as category_slug,
@@ -233,14 +233,14 @@ class Blog {
             LEFT JOIN blog_tags ON blogs.id = blog_tags.blog_id
             LEFT JOIN tags ON blog_tags.tag_id = tags.id
             WHERE blogs.isActive = 1
-            AND (blogs.title LIKE ? OR blogs.description LIKE ? OR blogs.meta_description LIKE ?)
+            AND (blogs.title LIKE ? OR blogs.description LIKE ? OR blogs.meta_description LIKE ? OR tags.name LIKE ?)
             GROUP BY blogs.id
             ORDER BY blogs.createdAt DESC
             LIMIT ?
         `;
 
         const searchPattern = `%${searchTerm}%`;
-        const [rows] = await db.query(query, [searchPattern, searchPattern, searchPattern, limit]);
+        const [rows] = await db.query(query, [searchPattern, searchPattern, searchPattern, searchPattern, limit]);
         return rows;
     }
 
