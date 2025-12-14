@@ -107,6 +107,13 @@ app.use((req, res) => {
     });
 });
 
+app.use((req, res, next) => {
+  if (req.url.includes('index.php')) {
+    console.warn('Unexpected index.php request');
+  }
+  next();
+});
+
 // Error handler
 app.use((err, req, res, next) => {
     console.error(err.stack);

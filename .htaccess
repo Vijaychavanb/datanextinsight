@@ -1,13 +1,17 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
-    
-    # Skip rewriting for actual files and directories
+
+    # 1️⃣ Redirect explicit /index.php requests to /
+    RewriteCond %{THE_REQUEST} \s/index\.php[\s?]
+    RewriteRule ^index\.php$ / [R=301,L]
+
+    # 2️⃣ Skip rewriting for real files & directories
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
-    
-    # Proxy all other requests to Node.js
+
+    # 3️⃣ Proxy everything else to Node.js
     RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
 </IfModule>
 
