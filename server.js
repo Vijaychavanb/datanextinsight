@@ -87,13 +87,13 @@ const blogRoutes = require('./routes/blogRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 
 // Home page route
-app.get('/', (req, res) => {
-    alert('Server is running properly');
-    res.render('home', {
-        title: 'Home',
-        path: req.url
-    });
-});
+// app.get('/', (req, res) => {
+//     alert('Server is running properly');
+//     res.render('home', {
+//         title: 'Home',
+//         path: req.url
+//     });
+// });
 app.use((req, res, next) => {
   if (req.path === '/index.php') {
     return res.redirect(301, '/');
