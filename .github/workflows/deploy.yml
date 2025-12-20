@@ -34,6 +34,14 @@ jobs:
             echo "➡️ Install dependencies (Node 16)"
             $NPM_BIN install --omit=dev
 
+            echo "➡️ Verify Redis is running"
+            redis-cli ping || echo "⚠️ Redis not responding"
+
+            echo "➡️ Clear cache before restart"
+            $NODE_BIN -e "const { redisClient } = require('./config/redis'); (async () => { try { await redisClient.flushDb(); console.log('✅ Redis cache cleared'); } catch(e) { console.log('⚠️ Cache clear failed'); } process.exit(0); })();" || true
+
             echo "➡️ Restart app with PM2"
             $PM2_BIN restart datanextblogs || $PM2_BIN start server.js --name datanextblogs
             $PM2_BIN save
+
+            echo "✅ Deployment complete"

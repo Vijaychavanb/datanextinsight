@@ -8,3 +8,6 @@ yarn-error.log*
 dist/
 build/
 .env
+# Local development - Redis
+start-redis.js
+redis-server/

@@ -4,7 +4,12 @@ const compression = require('compression');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const expressLayouts = require('express-ejs-layouts');
+const session = require('express-session');
+const RedisStore = require('connect-redis').default;
 require('dotenv').config();
+
+// Import Redis configuration
+const { redisClient, isRedisConnected } = require('./config/redis');
 
 // Import sitemap and RSS generator
 const { generateSitemap, generateRobotsTxt, generateRSSFeed, generateSitemapIndex } = require('./utils/sitemap');
@@ -57,6 +62,42 @@ app.use((req, res, next) => {
 
 // Logging middleware
 app.use(morgan('dev'));
+
+// Configure session store (will be set after Redis connection)
+let sessionMiddleware;
+
+async function initializeSession() {
+    if (process.env.REDIS_ENABLED === 'true' && redisClient && isRedisConnected()) {
+        sessionMiddleware = session({
+            store: new RedisStore({ client: redisClient }),
+            secret: process.env.SESSION_SECRET || 'your-secret-key-change-in-production',
+            resave: false,
+            saveUninitialized: false,
+            cookie: {
+                secure: process.env.NODE_ENV === 'production',
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            }
+        });
+        console.log('✅ Redis session store configured');
+    } else {
+        console.warn('⚠️ Redis disabled or unavailable - using in-memory sessions');
+        sessionMiddleware = session({
+            secret: process.env.SESSION_SECRET || 'your-secret-key-change-in-production',
+            resave: false,
+            saveUninitialized: false,
+            cookie: {
+                secure: process.env.NODE_ENV === 'production',
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000
+            }
+        });
+    }
+    app.use(sessionMiddleware);
+}
+
+// Wait a moment for Redis to initialize, then setup session
+setTimeout(initializeSession, 100);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
