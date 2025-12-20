@@ -4,7 +4,7 @@
     <title>DataNext Insights - Market Research &amp; Business Intelligence</title>
     <link>http://localhost:3000</link>
     <description>Latest market research reports, industry analysis, and business intelligence from DataNext Insights</description>
-    <lastBuildDate>Sat, 20 Dec 2025 14:49:43 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 20 Dec 2025 18:03:43 GMT</lastBuildDate>
     <language>en-us</language>
     <atom:link href="http://localhost:3000/rss.xml" rel="self" type="application/rss+xml" />
     <image>
@@ -12,6 +12,16 @@
       <url>http://localhost:3000/images/logo.png</url>
       <link>http://localhost:3000</link>
     </image>
+    <item>
+      <title>Top 10 Biotech Startups in Europe to Watch (2026)</title>
+      <link>http://localhost:3000/blog/top-10-biotech-startups-in-europe-to-watch-2026</link>
+      <guid isPermaLink="true">http://localhost:3000/blog/top-10-biotech-startups-in-europe-to-watch-2026</guid>
+      <pubDate>Sat, 20 Dec 2025 10:14:50 GMT</pubDate>
+      <author>DataNext Insights</author>
+      <category>Healthcare</category>
+      <description>&lt;p&gt;Europe&amp;rsquo;s biotech industry is gaining serious momentum, driven by a mix of strong science, practical execution, and supportive public programs that help promising ideas move from the lab to real-world treatments. Across the continent, we&amp;rsquo;re seeing exciting developments fr</description>
+      <enclosure url="https://datanextresearch.com/public/assets/images/blogs/top-10-biotech-startups-in-europe-to-watch-2026-1766245490.png" type="image/webp" />
+    </item>
     <item>
       <title>Best Food Processing Companies in Europe (Top 10) | Market Leaders &amp; Innovation</title>
       <link>http://localhost:3000/blog/best-food-processing-companies-europe</link>

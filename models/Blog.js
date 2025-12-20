@@ -1,9 +1,18 @@
 const db = require('../config/database');
 const createLogger = require('../utils/logger');
 const logger = createLogger('BLOG-MODEL');
+const he = require('he');
+
+// Helper function to create excerpt from HTML description
+const createExcerpt = (html, maxLength = 120) => {
+    if (!html) return '';
+    const plainText = he.decode(html.replace(/<[^>]*>/g, ''));
+    return plainText.length > maxLength
+        ? plainText.substring(0, maxLength) + '...'
+        : plainText;
+};
 
 class Blog {
-    // Get all blogs with pagination and filtering
     static async getAll(page = 1, limit = 10, category = null) {
         try {
             const offset = (page - 1) * limit;
@@ -37,10 +46,13 @@ class Blog {
             query += ' GROUP BY blogs.id ORDER BY blogs.createdAt DESC LIMIT ? OFFSET ?';
             params.push(limit, offset);
 
-            logger.query(query, `page=${page}, category=${category || 'all'}`);
             const [rows] = await db.query(query, params);
+            const blogsWithExcerpt = rows.map(blog => ({
+                ...blog,
+                excerpt: createExcerpt(blog.description)
+            }));
             logger.success(`Retrieved ${rows.length} blogs from database`);
-            return rows;
+            return blogsWithExcerpt;
         } catch (error) {
             logger.error(`getAll error: ${error.message}`);
             throw error;
@@ -64,7 +76,6 @@ class Blog {
                 params.push(category);
             }
 
-            logger.query(query, `count category=${category || 'all'}`);
             const [rows] = await db.query(query, params);
             return rows[0].total;
         } catch (error) {
@@ -101,7 +112,6 @@ class Blog {
                 LIMIT 1
             `;
 
-            logger.query(query, slug);
             const [rows] = await db.query(query, [slug]);
             if (rows && rows[0]) {
                 logger.success(`Blog found: ${rows[0].title}`);
@@ -123,14 +133,10 @@ class Blog {
                     blogs.slug,
                     blogs.image,
                     blogs.description,
-                    blogs.featured,
                     blogs.meta_description,
-                    blogs.meta_keywords,
                     blogs.website,
                     blogs.createdAt,
-                    blogs.categoryId,
-                    categories.name as category,
-                    categories.slug as category_slug
+                    categories.name as category
                 FROM blogs
                 LEFT JOIN categories ON blogs.categoryId = categories.id
                 WHERE blogs.isActive = 1 AND blogs.featured = 1
@@ -138,7 +144,6 @@ class Blog {
                 LIMIT ?
             `;
 
-            logger.query(query, `featured limit=${limit}`);
             const [rows] = await db.query(query, [limit]);
             if (!rows || rows.length === 0) return rows;
 
@@ -156,8 +161,14 @@ class Blog {
                 }
             }));
 
+            // Add excerpt field to each blog
+            const blogsWithExcerpt = rows.map(blog => ({
+                ...blog,
+                excerpt: createExcerpt(blog.description)
+            }));
+
             logger.success(`Retrieved ${rows.length} featured blogs`);
-            return rows;
+            return blogsWithExcerpt;
         } catch (error) {
             logger.error(`getFeatured error: ${error.message}`);
             throw error;
@@ -174,14 +185,10 @@ class Blog {
                     blogs.slug,
                     blogs.image,
                     blogs.description,
-                    blogs.featured,
                     blogs.meta_description,
-                    blogs.meta_keywords,
                     blogs.website,
                     blogs.createdAt,
-                    blogs.categoryId,
-                    categories.name as category,
-                    categories.slug as category_slug
+                    categories.name as category
                 FROM blogs
                 LEFT JOIN categories ON blogs.categoryId = categories.id
                 WHERE blogs.isActive = 1
@@ -189,11 +196,8 @@ class Blog {
                 LIMIT ?
             `;
 
-            logger.query(query, `latest limit=${limit}`);
             const [rows] = await db.query(query, [limit]);
             if (!rows || rows.length === 0) return rows;
-
-            // Fetch tags for all blogs in parallel
             await Promise.all(rows.map(async (blog) => {
                 try {
                     const [tagRows] = await db.query(
@@ -207,8 +211,14 @@ class Blog {
                 }
             }));
 
+            // Add excerpt field to each blog
+            const blogsWithExcerpt = rows.map(blog => ({
+                ...blog,
+                excerpt: createExcerpt(blog.description)
+            }));
+
             logger.success(`Retrieved ${rows.length} latest blogs`);
-            return rows;
+            return blogsWithExcerpt;
         } catch (error) {
             logger.error(`getLatest error: ${error.message}`);
             throw error;
@@ -225,14 +235,10 @@ class Blog {
                     blogs.slug,
                     blogs.image,
                     blogs.description,
-                    blogs.featured,
                     blogs.meta_description,
-                    blogs.meta_keywords,
                     blogs.website,
                     blogs.createdAt,
-                    blogs.categoryId,
-                    categories.name as category,
-                    categories.slug as category_slug
+                    categories.name as category
                 FROM blogs
                 LEFT JOIN categories ON blogs.categoryId = categories.id
                 WHERE blogs.categoryId = ?
@@ -242,7 +248,6 @@ class Blog {
                 LIMIT ?
             `;
 
-            logger.query(query, `related categoryId=${categoryId}, excludeId=${excludeId}`);
             const [rows] = await db.query(query, [categoryId, excludeId, limit]);
             if (!rows || rows.length === 0) return rows;
 
@@ -260,8 +265,14 @@ class Blog {
                 }
             }));
 
+            // Add excerpt field to each blog
+            const blogsWithExcerpt = rows.map(blog => ({
+                ...blog,
+                excerpt: createExcerpt(blog.description)
+            }));
+
             logger.success(`Retrieved ${rows.length} related blogs`);
-            return rows;
+            return blogsWithExcerpt;
         } catch (error) {
             logger.error(`getRelated error: ${error.message}`);
             throw error;
@@ -288,11 +299,17 @@ class Blog {
                 LIMIT ?
             `;
 
-            logger.query(query, `search: "${searchTerm}"`);
             const searchPattern = `%${searchTerm}%`;
             const [rows] = await db.query(query, [searchPattern, searchPattern, searchPattern, searchPattern, limit]);
+
+            // Add excerpt field to each blog
+            const blogsWithExcerpt = rows.map(blog => ({
+                ...blog,
+                excerpt: createExcerpt(blog.description)
+            }));
+
             logger.success(`Found ${rows.length} blogs matching "${searchTerm}"`);
-            return rows;
+            return blogsWithExcerpt;
         } catch (error) {
             logger.error(`search error: ${error.message}`);
             throw error;

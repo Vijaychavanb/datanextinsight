@@ -1,14 +1,9 @@
-/**
- * Application Constants
- * Centralized configuration for TTL, cache keys, limits, and other constants
- */
-
 // Cache TTL (Time To Live) in seconds
 const CACHE_TTL = {
   HOMEPAGE: 7200,           // 2 hours
   BLOG_LIST: 7200,          // 2 hours
   SINGLE_BLOG: 7200,        // 2 hours
-  CATEGORIES: 7200,         // 2 hours
+  CATEGORIES: 7200,        // 2 hours
   SEARCH_RESULTS: 3600,     // 1 hour (less than blogs since searches vary)
   WEBSTORIES: 7200,         // 2 hours
   DEFAULT: 3600             // 1 hour default
@@ -81,6 +76,35 @@ const SEO = {
   TITLE_SUFFIX: ' - DataNext Blogs'
 };
 
+// Page Meta Information
+const PAGE_META = {
+  HOME: {
+    title: 'DataNext Blogs - Insights on Technology, Business & Innovation',
+    description: 'Discover expert insights on technology trends, business strategies, data analytics, and digital transformation. Stay ahead with DataNext Research comprehensive blog articles.',
+    keywords: 'technology blogs, business insights, data analytics, digital transformation, innovation, market research, industry trends'
+  },
+  BLOGS: {
+    title: 'All Blog Posts - DataNext Insights',
+    description: 'Browse our complete collection of expert articles covering technology, business intelligence, market analysis, and industry innovations.',
+    keywords: 'blog posts, articles, technology news, business analysis, market insights, industry reports'
+  },
+  CATEGORIES: {
+    title: 'Blog Categories - DataNext Insights',
+    description: 'Explore blog posts organized by category. Find articles on specific topics including technology, business, data science, and more.',
+    keywords: 'blog categories, topics, technology categories, business topics, article categories'
+  },
+  CONTACT: {
+    title: 'Contact Us - DataNext Research',
+    description: 'Get in touch with DataNext Research. We are here to answer your questions about our services, research, and insights.',
+    keywords: 'contact, get in touch, support, inquiries, DataNext Research contact'
+  },
+  WEBSTORIES: {
+    title: 'Web Stories - DataNext Insights',
+    description: 'Engage with our visual stories covering the latest trends in technology, business, and innovation in an immersive format.',
+    keywords: 'web stories, visual content, technology stories, business stories, interactive content'
+  }
+};
+
 // Date formats
 const DATE_FORMATS = {
   DISPLAY: { year: 'numeric', month: 'short', day: 'numeric' },
@@ -108,6 +132,7 @@ module.exports = {
   SESSION,
   REDIS,
   SEO,
+  PAGE_META,
   DATE_FORMATS,
   ERRORS
 };

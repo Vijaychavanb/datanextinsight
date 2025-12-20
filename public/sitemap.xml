@@ -127,6 +127,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>http://localhost:3000/blog/top-10-biotech-startups-in-europe-to-watch-2026</loc>
+    <lastmod>2025-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>http://localhost:3000/blog/best-food-processing-companies-europe</loc>
     <lastmod>2025-12-20</lastmod>
     <changefreq>monthly</changefreq>

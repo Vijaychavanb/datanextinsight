@@ -60,14 +60,11 @@ async function initRedis() {
   }
 }
 
-// Initialize Redis connection
 if (process.env.REDIS_ENABLED === 'true') {
   initRedis();
 }
 
-// Cache helper functions
 const cacheHelper = {
-  // Get value from cache
   get: async (key) => {
     try {
       logger.debug(`GET ${key}`);
@@ -84,7 +81,6 @@ const cacheHelper = {
     }
   },
 
-  // Set value in cache with expiration (default 1 hour = 3600 seconds)
   set: async (key, value, expiresIn = 3600) => {
     try {
       logger.debug(`SET ${key} (expires in ${expiresIn}s)`);
@@ -97,7 +93,6 @@ const cacheHelper = {
     }
   },
 
-  // Delete cache key
   delete: async (key) => {
     try {
       logger.debug(`DEL ${key}`);
@@ -110,7 +105,6 @@ const cacheHelper = {
     }
   },
 
-  // Clear all cache with specific prefix
   clear: async (prefix = process.env.CACHE_PREFIX || 'datanext_') => {
     try {
       logger.info(`Clearing cache with prefix: ${prefix}`);
@@ -129,7 +123,6 @@ const cacheHelper = {
     }
   },
 
-  // Check if key exists
   exists: async (key) => {
     try {
       logger.debug(`EXISTS ${key}`);
@@ -142,7 +135,6 @@ const cacheHelper = {
     }
   },
 
-  // Get remaining TTL for a key
   getTTL: async (key) => {
     try {
       logger.debug(`TTL ${key}`);

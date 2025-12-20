@@ -4,19 +4,19 @@
     <img src="/images/blog-detail-hero.jpg" alt="Blog Post" class="hidden" fetchpriority="high" decoding="async"
         width="1500" height="582">
 
-    <!-- Breadcrumb Navigation -->
-    <nav aria-label="Breadcrumb" class="absolute top-0 left-0 right-0 bg-black bg-opacity-30">
+    <!-- Breadcrumb Navigation - Hidden for accessibility/SEO -->
+    <nav aria-label="Breadcrumb" class="sr-only">
         <div class="container mx-auto px-4 max-w-7xl py-2">
-            <ol class="flex flex-wrap gap-2 text-sm text-blue-100">
-                <li><a href="/" class="hover:text-white transition">Home</a></li>
+            <ol class="flex flex-wrap gap-2 text-sm">
+                <li><a href="/">Home</a></li>
                 <li>/</li>
-                <li><a href="/blogs" class="hover:text-white transition">Blogs</a></li>
+                <li><a href="/blogs">Blogs</a></li>
                 <li>/</li>
-                <li><a href="/blogs?category=<%= blog.category_slug %>" class="hover:text-white transition">
+                <li><a href="/blogs?category=<%= blog.category_slug %>">
                         <%= blog.category_name || 'Category' %>
                     </a></li>
                 <li>/</li>
-                <li class="text-white font-semibold" aria-current="page">
+                <li aria-current="page">
                     <%= blog.title.substring(0, 50) %>...
                 </li>
             </ol>
@@ -130,14 +130,30 @@
                         <%- blog.description %>
                     </div>
                     <% if (blog.tags && blog.tags.length> 0) { %>
-                        <div class="flex flex-wrap gap-2 py-6 border-t border-b border-gray-200 mb-6">
-                            <span class="font-semibold text-gray-700 mr-2">Tags:</span>
-                            <% blog.tags.forEach(function(tag) { %>
-                                <a href="/search?q=<%= encodeURIComponent(tag) %>"
-                                    class="px-3 py-1 bg-gray-100 hover:bg-blue-100 text-gray-700 hover:text-blue-800 rounded-full text-sm transition-colors">#
-                                    <%= tag %>
-                                </a>
-                                <% }) %>
+                        <div class="py-6 border-t border-b border-gray-200 mb-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <svg class="w-5 h-5 text-[#0066cc]" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
+                                    </path>
+                                </svg>
+                                <span class="font-semibold text-gray-800 text-base">Related Topics</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <% blog.tags.forEach(function(tag) { %>
+                                    <a href="/search?q=<%= encodeURIComponent(tag) %>"
+                                        class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-[#0066cc] hover:to-[#0052a3] text-gray-700 hover:text-white rounded-full text-sm font-medium transition-colors duration-150 hover:scale-105 hover:shadow-md border border-blue-100 hover:border-[#0066cc]"
+                                        style="transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;">
+                                        <svg class="w-3 h-3 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M9.243 3.03a1 1 0 01.727 1.213L9.53 6h2.94l.56-2.243a1 1 0 111.94.486L14.53 6H17a1 1 0 110 2h-2.97l-1 4H15a1 1 0 110 2h-2.47l-.56 2.242a1 1 0 11-1.94-.485L10.47 14H7.53l-.56 2.242a1 1 0 11-1.94-.485L5.47 14H3a1 1 0 110-2h2.97l1-4H5a1 1 0 110-2h2.47l.56-2.243a1 1 0 011.213-.727zM9.03 8l-1 4h2.938l1-4H9.031z"
+                                                clip-rule="evenodd"></path>
+                                        </svg>
+                                        <%= tag %>
+                                    </a>
+                                    <% }) %>
+                            </div>
                         </div>
                         <% } %>
                             <div class="py-6 border-b border-gray-200 mb-8">
@@ -271,8 +287,11 @@
                                                             </svg>
                                                         </span>
                                                         <span>
-                                                            <%= new Date(post.createdAt).toLocaleDateString('en-US', {
-                                                                year: 'numeric' , month: 'short' , day: 'numeric' }) %>
+                                                            <% if (post.createdAt) { %>
+                                                                <%= new Date(post.createdAt).toLocaleDateString('en-US',
+                                                                    { year: 'numeric' , month: 'short' , day: 'numeric'
+                                                                    }) %>
+                                                                    <% } %>
                                                         </span>
                                                     </span>
 
@@ -283,23 +302,55 @@
                                                 </div>
                                     </div>
                                     <% }) %>
-                                        <% } %>
+                                        <% } else { %>
+                                            <p class="text-gray-500 text-sm text-center py-4">No recent posts available
+                                            </p>
+                                            <% } %>
                         </div>
                     </div>
                     <% if (blog.tags && blog.tags.length> 0) { %>
-                        <div class="bg-[#faf9f6] rounded-[10px] p-[30px] xxs:px-[20px] pt-[20px] xxs:pt-[10px]">
-                            <h3
-                                class="font-semibold text-[18px] text-black border-b border-[#dddddd] relative pb-[11px] before:content-normal before:absolute before:left-0 before:bottom-0 before:w-[50px] before:h-[2px] before:bg-[#0066cc]">
-                                Tags</h3>
-                            <div class="flex flex-wrap gap-[10px] mt-[30px]">
-                                <% blog.tags.forEach(function(tag) { %>
+                        <div
+                            class="bg-gradient-to-br from-[#faf9f6] to-[#f5f3ef] rounded-[12px] p-[30px] xxs:px-[20px] pt-[20px] xxs:pt-[10px] shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div
+                                class="flex items-center gap-2 border-b border-[#dddddd] relative pb-[11px] mb-[20px] before:content-normal before:absolute before:left-0 before:bottom-0 before:w-[50px] before:h-[2px] before:bg-[#0066cc]">
+                                <svg class="w-5 h-5 text-[#0066cc]" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
+                                    </path>
+                                </svg>
+                                <h3 class="font-semibold text-[18px] text-black">Popular Tags</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-[10px]">
+                                <% blog.tags.forEach(function(tag, index) { %>
                                     <a href="/search?q=<%= encodeURIComponent(tag) %>"
-                                        class="border border-[#e5e5e5] text-[14px] text-[#181818] px-[12px] py-[5px] rounded-[4px] hover:bg-[#0066cc] hover:border-[#0066cc] hover:text-white">#
+                                        class="group inline-flex items-center gap-1.5 border-2 border-[#e5e5e5] text-[14px] text-[#181818] px-[14px] py-[7px] rounded-[6px] hover:bg-[#0066cc] hover:border-[#0066cc] hover:text-white hover:scale-105 hover:shadow-md"
+                                        style="animation: fadeIn 0.3s ease-in-out <%= index * 0.05 %>s backwards; transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;">
+                                        <svg class="w-3.5 h-3.5 opacity-70 group-hover:opacity-100"
+                                            style="transition: opacity 0.15s ease;" fill="currentColor"
+                                            viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z"
+                                                clip-rule="evenodd"></path>
+                                        </svg>
                                         <%= tag %>
                                     </a>
                                     <% }) %>
                             </div>
                         </div>
+                        <style>
+                            @keyframes fadeIn {
+                                from {
+                                    opacity: 0;
+                                    transform: translateY(10px);
+                                }
+
+                                to {
+                                    opacity: 1;
+                                    transform: translateY(0);
+                                }
+                            }
+                        </style>
                         <% } %>
         </aside>
         </aside>

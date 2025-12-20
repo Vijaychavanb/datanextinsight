@@ -2,25 +2,6 @@ const { cacheHelper } = require('../config/redis');
 const createLogger = require('./logger');
 const logger = createLogger('CACHE');
 
-/**
- * Cache utility wrapper for consistent cache operations
- * Usage examples:
- *
- * // Cache a query result for 1 hour
- * const blogs = await cache.remember('blogs:all', 3600, async () => {
- *   return await Blog.findAll();
- * });
- *
- * // Get from cache or return null
- * const data = await cache.get('blogs:latest');
- *
- * // Set with custom key and expiration
- * await cache.put('blogs:featured', blogs, 7200);
- *
- * // Forget specific cache key
- * await cache.forget('blogs:all');
- */
-
 const cache = {
   /**
    * Get value from cache
@@ -29,17 +10,9 @@ const cache = {
    */
   get: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
-      logger.warn(`GET ${key} - Redis disabled, returning null`);
       return null;
     }
-    logger.info(`GET ${key}`);
-    const result = await cacheHelper.get(key);
-    if (result) {
-      logger.success(`GET ${key} - HIT`);
-    } else {
-      logger.warn(`GET ${key} - MISS`);
-    }
-    return result;
+    return await cacheHelper.get(key);
   },
 
   /**
@@ -51,29 +24,18 @@ const cache = {
    */
   remember: async (key, minutes, callback) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
-      logger.warn(`REMEMBER ${key} - Redis disabled, computing value`);
       return await callback();
     }
 
-    logger.info(`REMEMBER ${key}`);
-
-    // Try to get from cache
     const cached = await cacheHelper.get(key);
     if (cached !== null) {
-      logger.success(`REMEMBER ${key} - HIT (expires in ${minutes}s)`);
       return cached;
     }
 
-    // Cache miss - compute value
-    logger.warn(`REMEMBER ${key} - MISS, computing...`);
     const value = await callback();
-
-    // Store in cache
     const saved = await cacheHelper.set(key, value, minutes);
-    if (saved) {
-      logger.success(`REMEMBER ${key} - Cached for ${minutes}s`);
-    } else {
-      logger.error(`REMEMBER ${key} - Failed to cache value`);
+    if (!saved) {
+      logger.error(`Failed to cache: ${key}`);
     }
     return value;
   },
@@ -87,15 +49,11 @@ const cache = {
    */
   put: async (key, value, minutes = 3600) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
-      logger.warn(`PUT ${key} - Redis disabled, not caching`);
       return false;
     }
-    logger.info(`PUT ${key} (${minutes}s)`);
     const result = await cacheHelper.set(key, value, minutes);
-    if (result) {
-      logger.success(`PUT ${key} - OK`);
-    } else {
-      logger.error(`PUT ${key} - Failed`);
+    if (!result) {
+      logger.error(`Failed to cache: ${key}`);
     }
     return result;
   },
@@ -107,15 +65,11 @@ const cache = {
    */
   forget: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
-      logger.warn(`FORGET ${key} - Redis disabled`);
       return false;
     }
-    logger.info(`FORGET ${key}`);
     const result = await cacheHelper.delete(key);
-    if (result) {
-      logger.success(`FORGET ${key} - OK`);
-    } else {
-      logger.error(`FORGET ${key} - Failed`);
+    if (!result) {
+      logger.error(`Failed to delete cache: ${key}`);
     }
     return result;
   },
@@ -127,13 +81,9 @@ const cache = {
    */
   has: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
-      logger.warn(`HAS ${key} - Redis disabled, returning false`);
       return false;
     }
-    logger.debug(`HAS ${key}`);
-    const result = await cacheHelper.exists(key);
-    logger.debug(`HAS ${key} - ${result ? 'YES' : 'NO'}`);
-    return result;
+    return await cacheHelper.exists(key);
   },
 
   /**
@@ -143,16 +93,12 @@ const cache = {
    */
   flush: async (prefix = null) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
-      logger.warn('FLUSH - Redis disabled, not flushing');
       return false;
     }
     const flushPrefix = prefix || process.env.CACHE_PREFIX || 'datanext_';
-    logger.info(`FLUSH ${flushPrefix}`);
     const result = await cacheHelper.clear(flushPrefix);
-    if (result) {
-      logger.success(`FLUSH ${flushPrefix} - OK`);
-    } else {
-      logger.error(`FLUSH ${flushPrefix} - Failed`);
+    if (!result) {
+      logger.error(`Failed to flush cache: ${flushPrefix}`);
     }
     return result;
   },
@@ -164,13 +110,9 @@ const cache = {
    */
   ttl: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
-      logger.warn(`TTL ${key} - Redis disabled`);
       return -2;
     }
-    logger.debug(`TTL ${key}`);
-    const ttl = await cacheHelper.getTTL(key);
-    logger.debug(`TTL ${key} - ${ttl}s`);
-    return ttl;
+    return await cacheHelper.getTTL(key);
   }
 };
 

@@ -17,9 +17,7 @@ class Category {
                 ORDER BY categories.name ASC
             `;
 
-            logger.query(query, 'getAll categories');
             const [rows] = await db.query(query);
-            logger.success(`Retrieved ${rows.length} categories`);
             return rows;
         } catch (error) {
             logger.error(`getAll error: ${error.message}`);
@@ -31,11 +29,7 @@ class Category {
     static async getBySlug(slug) {
         try {
             const query = 'SELECT * FROM categories WHERE slug = ? LIMIT 1';
-            logger.query(query, slug);
             const [rows] = await db.query(query, [slug]);
-            if (rows[0]) {
-                logger.success(`Category found: ${rows[0].name}`);
-            }
             return rows[0];
         } catch (error) {
             logger.error(`getBySlug error: ${error.message}`);
@@ -72,9 +66,7 @@ class Category {
                 LIMIT ?
             `;
 
-            logger.query(query, `category slug=${slug}`);
             const [rows] = await db.query(query, [slug, limit]);
-            logger.success(`Retrieved ${rows.length} blogs for category: ${slug}`);
             return rows;
         } catch (error) {
             logger.error(`getWithBlogs error: ${error.message}`);
@@ -97,11 +89,7 @@ class Category {
                 LIMIT 1
             `;
 
-            logger.query(query, `id=${id}`);
             const [rows] = await db.query(query, [id]);
-            if (rows[0]) {
-                logger.success(`Category found by ID: ${rows[0].name}`);
-            }
             return rows[0];
         } catch (error) {
             logger.error(`getById error: ${error.message}`);

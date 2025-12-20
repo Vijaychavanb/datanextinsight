@@ -139,12 +139,82 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const searchForm = document.getElementById('searchForm');
+        let searchTimeout;
+
         const mobileSearchToggle = document.getElementById('mobileSearchToggle');
         const mobileSearchBar = document.getElementById('mobileSearchBar');
         const mobileSearchInput = document.getElementById('mobileSearchInput');
         const mobileSearchResults = document.getElementById('mobileSearchResults');
         const mobileSearchForm = document.getElementById('mobileSearchForm');
         let mobileSearchTimeout;
+
+        // Desktop search functionality
+        if (searchInput) {
+            searchInput.addEventListener('focus', function () {
+                if (this.value.length > 0) {
+                    searchResults.classList.remove('hidden');
+                }
+            });
+
+            searchInput.addEventListener('input', function () {
+                const query = this.value.trim();
+
+                if (query.length < 2) {
+                    searchResults.classList.add('hidden');
+                    return;
+                }
+                clearTimeout(searchTimeout);
+                searchResults.innerHTML = '<div class="p-4 text-center text-gray-500 text-sm">Searching...</div>';
+                searchResults.classList.remove('hidden');
+
+                searchTimeout = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                        const results = await response.json();
+
+                        if (results.length === 0) {
+                            searchResults.innerHTML = '<div class="p-3 text-center text-gray-500 text-sm">No results found</div>';
+                        } else {
+                            let html = '';
+                            results.forEach(blog => {
+                                html += `
+                                <a href="/blog/${blog.slug}" class="block px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition no-underline">
+                                    <div class="flex items-start gap-3 overflow-hidden">
+                                        ${blog.image ? `<img src="${blog.image}" alt="${blog.title}" class="w-12 h-12 rounded object-cover flex-shrink-0">` : '<div class="w-12 h-12 rounded bg-gray-200 flex-shrink-0"></div>'}
+                                        <div class="flex-1 min-w-0 overflow-hidden">
+                                            <h4 class="text-sm font-semibold text-gray-900 line-clamp-2 break-words">${blog.title}</h4>
+                                            ${blog.category ? `<p class="text-xs text-blue-600 font-medium truncate mt-1">${blog.category}</p>` : ''}
+                                        </div>
+                                    </div>
+                                </a>
+                            `;
+                            });
+                            searchResults.innerHTML = html;
+                        }
+                    } catch (error) {
+                        console.error('Search error:', error);
+                        searchResults.innerHTML = '<div class="p-4 text-center text-red-500 text-sm">Error loading results</div>';
+                    }
+                }, 300);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.search-container')) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+
+            searchForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const query = searchInput.value.trim();
+                if (query.length > 0) {
+                    window.location.href = `/search?q=${encodeURIComponent(query)}`;
+                }
+            });
+        }
 
         if (mobileSearchToggle) {
             mobileSearchToggle.addEventListener('click', function () {
