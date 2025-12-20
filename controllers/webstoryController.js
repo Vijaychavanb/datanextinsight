@@ -1,14 +1,18 @@
 const WebStory = require('../models/WebStory');
+const createLogger = require('../utils/logger');
+const logger = createLogger('WEBSTORY');
 
 // Web stories listing page
 exports.getWebStories = async (req, res) => {
     try {
+        logger.info('GET /webstories - Loading web stories');
         const page = parseInt(req.query.page) || 1;
         const limit = 12;
 
         const stories = await WebStory.getAll(page, limit);
         const totalStories = await WebStory.getCount();
         const totalPages = Math.ceil(totalStories / limit);
+        logger.success(`Loaded ${stories.length} web stories for page ${page}`);
 
         res.render('webstories', {
             title: 'Web Stories - DataNext Blogs',
@@ -21,7 +25,7 @@ exports.getWebStories = async (req, res) => {
             totalPages
         });
     } catch (error) {
-        console.error('Error in getWebStories:', error);
+        logger.error(`Error loading web stories: ${error.message}`);
         res.status(500).render('error', {
             title: 'Error',
             message: 'Failed to load web stories'
@@ -33,9 +37,11 @@ exports.getWebStories = async (req, res) => {
 exports.getSingleWebStory = async (req, res) => {
     try {
         const slug = req.params.slug;
+        logger.info(`GET /webstories/${slug} - Loading single web story`);
         const story = await WebStory.getBySlug(slug);
 
         if (!story) {
+            logger.warn(`Web story not found: ${slug}`);
             return res.status(404).render('404', {
                 title: '404 - Story Not Found',
                 path: req.url
@@ -48,12 +54,13 @@ exports.getSingleWebStory = async (req, res) => {
             try {
                 slides = typeof story.slides === 'string' ? JSON.parse(story.slides) : story.slides;
             } catch (e) {
-                console.error('Error parsing slides JSON:', e);
+                logger.error(`Error parsing slides JSON for ${slug}: ${e.message}`);
                 slides = [];
             }
         }
 
         story.slides = slides;
+        logger.success(`Loaded web story: ${story.title} (${slides.length} slides)`);
 
         // Render AMP version for better SEO
         res.render('webstory-single-amp', {
@@ -64,7 +71,7 @@ exports.getSingleWebStory = async (req, res) => {
             keywords: story.meta_keywords || 'web story'
         });
     } catch (error) {
-        console.error('Error in getSingleWebStory:', error);
+        logger.error(`Error loading web story: ${error.message}`);
         res.status(500).render('error', {
             title: 'Error',
             message: 'Failed to load web story'

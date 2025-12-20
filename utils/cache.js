@@ -1,4 +1,6 @@
 const { cacheHelper } = require('../config/redis');
+const createLogger = require('./logger');
+const logger = createLogger('CACHE');
 
 /**
  * Cache utility wrapper for consistent cache operations
@@ -27,9 +29,17 @@ const cache = {
    */
   get: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
+      logger.warn(`GET ${key} - Redis disabled, returning null`);
       return null;
     }
-    return await cacheHelper.get(key);
+    logger.info(`GET ${key}`);
+    const result = await cacheHelper.get(key);
+    if (result) {
+      logger.success(`GET ${key} - HIT`);
+    } else {
+      logger.warn(`GET ${key} - MISS`);
+    }
+    return result;
   },
 
   /**
@@ -41,22 +51,30 @@ const cache = {
    */
   remember: async (key, minutes, callback) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
+      logger.warn(`REMEMBER ${key} - Redis disabled, computing value`);
       return await callback();
     }
+
+    logger.info(`REMEMBER ${key}`);
 
     // Try to get from cache
     const cached = await cacheHelper.get(key);
     if (cached !== null) {
-      console.log(`📦 Cache HIT: ${key}`);
+      logger.success(`REMEMBER ${key} - HIT (expires in ${minutes}s)`);
       return cached;
     }
 
     // Cache miss - compute value
-    console.log(`🔄 Cache MISS: ${key}`);
+    logger.warn(`REMEMBER ${key} - MISS, computing...`);
     const value = await callback();
 
     // Store in cache
-    await cacheHelper.set(key, value, minutes);
+    const saved = await cacheHelper.set(key, value, minutes);
+    if (saved) {
+      logger.success(`REMEMBER ${key} - Cached for ${minutes}s`);
+    } else {
+      logger.error(`REMEMBER ${key} - Failed to cache value`);
+    }
     return value;
   },
 
@@ -69,9 +87,17 @@ const cache = {
    */
   put: async (key, value, minutes = 3600) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
+      logger.warn(`PUT ${key} - Redis disabled, not caching`);
       return false;
     }
-    return await cacheHelper.set(key, value, minutes);
+    logger.info(`PUT ${key} (${minutes}s)`);
+    const result = await cacheHelper.set(key, value, minutes);
+    if (result) {
+      logger.success(`PUT ${key} - OK`);
+    } else {
+      logger.error(`PUT ${key} - Failed`);
+    }
+    return result;
   },
 
   /**
@@ -81,9 +107,17 @@ const cache = {
    */
   forget: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
+      logger.warn(`FORGET ${key} - Redis disabled`);
       return false;
     }
-    return await cacheHelper.delete(key);
+    logger.info(`FORGET ${key}`);
+    const result = await cacheHelper.delete(key);
+    if (result) {
+      logger.success(`FORGET ${key} - OK`);
+    } else {
+      logger.error(`FORGET ${key} - Failed`);
+    }
+    return result;
   },
 
   /**
@@ -93,9 +127,13 @@ const cache = {
    */
   has: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
+      logger.warn(`HAS ${key} - Redis disabled, returning false`);
       return false;
     }
-    return await cacheHelper.exists(key);
+    logger.debug(`HAS ${key}`);
+    const result = await cacheHelper.exists(key);
+    logger.debug(`HAS ${key} - ${result ? 'YES' : 'NO'}`);
+    return result;
   },
 
   /**
@@ -105,9 +143,18 @@ const cache = {
    */
   flush: async (prefix = null) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
+      logger.warn('FLUSH - Redis disabled, not flushing');
       return false;
     }
-    return await cacheHelper.clear(prefix || process.env.CACHE_PREFIX || 'datanext_');
+    const flushPrefix = prefix || process.env.CACHE_PREFIX || 'datanext_';
+    logger.info(`FLUSH ${flushPrefix}`);
+    const result = await cacheHelper.clear(flushPrefix);
+    if (result) {
+      logger.success(`FLUSH ${flushPrefix} - OK`);
+    } else {
+      logger.error(`FLUSH ${flushPrefix} - Failed`);
+    }
+    return result;
   },
 
   /**
@@ -117,9 +164,13 @@ const cache = {
    */
   ttl: async (key) => {
     if (!process.env.REDIS_ENABLED || process.env.REDIS_ENABLED !== 'true') {
+      logger.warn(`TTL ${key} - Redis disabled`);
       return -2;
     }
-    return await cacheHelper.getTTL(key);
+    logger.debug(`TTL ${key}`);
+    const ttl = await cacheHelper.getTTL(key);
+    logger.debug(`TTL ${key} - ${ttl}s`);
+    return ttl;
   }
 };
 

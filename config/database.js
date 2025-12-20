@@ -1,5 +1,7 @@
 const mysql = require('mysql2');
 require('dotenv').config();
+const createLogger = require('../utils/logger');
+const logger = createLogger('DATABASE');
 
 // Create connection pool for better performance
 const pool = mysql.createPool({
@@ -19,10 +21,10 @@ const promisePool = pool.promise();
 // Test connection
 pool.getConnection((err, connection) => {
     if (err) {
-        console.error('Error connecting to MySQL database:', err.message);
+        logger.error(`MySQL connection failed: ${err.message}`);
         return;
     }
-    console.log('✅ MySQL Database connected successfully');
+    logger.success(`MySQL connected on ${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || 3306}`);
     connection.release();
 });
 

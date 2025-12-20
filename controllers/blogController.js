@@ -1,32 +1,46 @@
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
+const cache = require('../utils/cache');
+const { CACHE_TTL, CACHE_KEYS, PAGINATION, ERRORS, SEO } = require('../config/constants');
 const { generateOrganizationSchema, generateBlogPostSchema, generateWebsiteSchema, generateBreadcrumbSchema } = require('../utils/schema');
+const createLogger = require('../utils/logger');
+const logger = createLogger('BLOG');
 
 exports.getHome = async (req, res) => {
     try {
-        const featuredBlogs = await Blog.getFeatured(3);
-        const latestBlogs = await Blog.getLatest(6);
+        logger.info('GET / - Loading homepage');
+        const cacheKey = CACHE_KEYS.HOME;
+        const TTL = CACHE_TTL.HOMEPAGE;
+
+        const data = await cache.remember(cacheKey, TTL, async () => {
+            logger.debug('Fetching featured and latest blogs from database');
+            const featuredBlogs = await Blog.getFeatured(PAGINATION.FEATURED_BLOGS);
+            const latestBlogs = await Blog.getLatest(PAGINATION.LATEST_BLOGS);
+            logger.success(`Fetched ${featuredBlogs.length} featured and ${latestBlogs.length} latest blogs`);
+            return { featuredBlogs, latestBlogs };
+        });
 
         const jsonLdSchema = [
             generateOrganizationSchema(),
             generateWebsiteSchema()
         ];
 
+        logger.success('Homepage rendered successfully');
         res.render('home', {
             title: 'Home - DataNext Blogs',
             description: 'Welcome to DataNext Blogs - Your source for quality content',
             keywords: 'blog, technology, articles, news',
             canonicalUrl: `${process.env.APP_URL}/`,
             ogType: 'website',
-            jsonLdSchema: jsonLdSchema[0], // Use first schema, or combine if needed
-            featuredBlogs,
-            latestBlogs
+            jsonLdSchema: jsonLdSchema[0],
+            featuredBlogs: data.featuredBlogs,
+            latestBlogs: data.latestBlogs
         });
     } catch (error) {
-        console.error('Error in getHome:', error);
+        logger.error(`Homepage error: ${error.message}`);
         res.status(500).render('error', {
             title: 'Error',
-            message: 'Failed to load homepage'
+            message: ERRORS.HOMEPAGE_LOAD
         });
     }
 };
@@ -34,30 +48,46 @@ exports.getHome = async (req, res) => {
 exports.getAllBlogs = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
-        const limit = 12;
+        const limit = PAGINATION.BLOGS_PER_PAGE;
         const category = req.query.category || null;
-        const blogs = await Blog.getAll(page, limit, category);
-        const totalBlogs = await Blog.getCount(category);
-        const totalPages = Math.ceil(totalBlogs / limit);
-        const categories = await Category.getAll();
+        const TTL = CACHE_TTL.BLOG_LIST;
 
+        logger.info(`GET /blogs - Page: ${page}, Category: ${category || 'all'}`);
+
+        // Create unique cache key for each page and category
+        const cacheKey = `${CACHE_KEYS.BLOG_ALL}:page${page}:cat${category || 'all'}`;
+
+        const data = await cache.remember(cacheKey, TTL, async () => {
+            logger.debug(`Fetching blogs - Page: ${page}, Limit: ${limit}`);
+            const blogs = await Blog.getAll(page, limit, category);
+            const totalBlogs = await Blog.getCount(category);
+            const totalPages = Math.ceil(totalBlogs / limit);
+            logger.success(`Fetched ${blogs.length} blogs (Total: ${totalBlogs})`);
+            return { blogs, totalBlogs, totalPages };
+        });
+
+        // Always fetch categories fresh (they change less frequently)
+        const categories = await Category.getAll();
+        logger.debug(`Fetched ${categories.length} categories`);
+
+        logger.success(`Blogs page ${page} rendered`);
         res.render('blogs', {
             title: 'All Blogs - DataNext Blogs',
             description: 'Browse all our blog posts',
             keywords: 'blog posts, articles, all blogs',
             canonicalUrl: `${process.env.APP_URL}/blogs`,
             ogType: 'website',
-            blogs,
+            blogs: data.blogs,
             categories,
             currentPage: page,
-            totalPages,
+            totalPages: data.totalPages,
             currentCategory: category
         });
     } catch (error) {
-        console.error('Error in getAllBlogs:', error);
+        logger.error(`getAllBlogs error: ${error.message}`);
         res.status(500).render('error', {
             title: 'Error',
-            message: 'Failed to load blogs'
+            message: ERRORS.BLOGS_LOAD
         });
     }
 };
@@ -65,29 +95,50 @@ exports.getAllBlogs = async (req, res) => {
 exports.getSingleBlog = async (req, res) => {
     try {
         const slug = req.params.slug;
-        const blog = await Blog.getBySlug(slug);
-        if (!blog) {
+        const TTL = CACHE_TTL.SINGLE_BLOG;
+        const cacheKey = `${CACHE_KEYS.BLOG_SINGLE}:${slug}`;
+
+        logger.info(`GET /blog/${slug} - Loading single blog`);
+
+        const blogData = await cache.remember(cacheKey, TTL, async () => {
+            logger.debug(`Fetching blog with slug: ${slug}`);
+            const blog = await Blog.getBySlug(slug);
+            if (!blog) {
+                logger.warn(`Blog not found: ${slug}`);
+                return null;
+            }
+            logger.success(`Found blog: ${blog.title}`);
+
+            const relatedBlogs = await Blog.getRelated(blog.categoryId, blog.id, PAGINATION.RELATED_BLOGS);
+            logger.debug(`Fetched ${relatedBlogs.length} related blogs`);
+
+            let tags = [];
+            if (blog.tag_names) {
+                tags = blog.tag_names.split(', ').filter(tag => tag);
+            }
+            return { blog, relatedBlogs, tags };
+        });
+
+        if (!blogData) {
+            logger.warn(`Blog not found: ${slug} - Rendering 404`);
             return res.status(404).render('404', {
                 title: '404 - Blog Not Found',
                 path: req.url
             });
         }
 
+        const { blog, relatedBlogs, tags } = blogData;
+
+        // Increment views (outside cache to update in real-time)
         await Blog.incrementViews(blog.id);
-        const relatedBlogs = await Blog.getRelated(blog.categoryId, blog.id, 3);
+        logger.debug(`Incremented view count for: ${blog.title}`);
+
         const categories = await Category.getAll();
-        let tags = [];
-        if (blog.tag_names) {
-            tags = blog.tag_names.split(', ').filter(tag => tag);
-        }
-        blog.tags = tags;
         const metaDesc = blog.meta_description || (blog.description ? blog.description.replace(/<[^>]*>/g, '').substring(0, 160) : '');
 
-        // Generate JSON-LD schema for the blog post
         const blogUrl = `${process.env.APP_URL}/blog/${blog.slug || blog.id}`;
         const jsonLdSchema = generateBlogPostSchema(blog, blogUrl);
 
-        // Generate breadcrumb schema
         const breadcrumbSchema = generateBreadcrumbSchema([
             { name: 'Home', url: process.env.APP_URL },
             { name: 'Blogs', url: `${process.env.APP_URL}/blogs` },
@@ -95,25 +146,26 @@ exports.getSingleBlog = async (req, res) => {
             { name: blog.title, url: blogUrl }
         ], blogUrl);
 
+        logger.success(`Blog page rendered: ${blog.title}`);
         res.render('blog-single', {
-            title: `${blog.title} - DataNext Blogs`,
+            title: `${blog.title}${SEO.TITLE_SUFFIX}`,
             description: metaDesc,
             keywords: blog.meta_keywords || tags.join(', '),
-            author: blog.website || 'DataNext Research',
+            author: blog.website || SEO.DEFAULT_AUTHOR,
             canonicalUrl: blogUrl,
             ogType: 'article',
-            ogImage: blog.image || `${process.env.APP_URL}/images/default-og.jpg`,
-            jsonLdSchema: jsonLdSchema, // Use blog post schema
+            ogImage: blog.image || `${process.env.APP_URL}${SEO.DEFAULT_OG_IMAGE}`,
+            jsonLdSchema: jsonLdSchema,
             breadcrumbSchema: breadcrumbSchema,
             blog,
             relatedBlogs,
             categories
         });
     } catch (error) {
-        console.error('Error in getSingleBlog:', error);
+        logger.error(`getSingleBlog error: ${error.message}`);
         res.status(500).render('error', {
             title: 'Error',
-            message: 'Failed to load blog post'
+            message: ERRORS.BLOG_POST_LOAD
         });
     }
 };
@@ -121,12 +173,20 @@ exports.getSingleBlog = async (req, res) => {
 exports.searchBlogs = async (req, res) => {
     try {
         const searchTerm = req.query.q || '';
+        logger.info(`GET /search - Query: "${searchTerm}"`);
+
         if (!searchTerm) {
+            logger.warn('Search: Empty search term, redirecting to /blogs');
             return res.redirect('/blogs');
         }
-        const blogs = await Blog.search(searchTerm, 20);
+
+        logger.debug(`Searching for: "${searchTerm}"`);
+        const blogs = await Blog.search(searchTerm, RESPONSE_LIMITS.MAX_SEARCH_RESULTS);
+        logger.success(`Found ${blogs.length} results for: "${searchTerm}"`);
+
         const categories = await Category.getAll();
 
+        logger.success('Search results rendered');
         res.render('search-results', {
             title: `Search Results for "${searchTerm}" - DataNext Insights`,
             description: `Search results for ${searchTerm}`,
@@ -138,10 +198,10 @@ exports.searchBlogs = async (req, res) => {
             searchTerm
         });
     } catch (error) {
-        console.error('Error in searchBlogs:', error);
+        logger.error(`searchBlogs error: ${error.message}`);
         res.status(500).render('error', {
             title: 'Error',
-            message: 'Failed to perform search'
+            message: ERRORS.SEARCH_FAILED
         });
     }
 };
@@ -149,11 +209,16 @@ exports.searchBlogs = async (req, res) => {
 exports.realtimeSearch = async (req, res) => {
     try {
         const searchTerm = req.query.q || '';
+        logger.debug(`Realtime search: "${searchTerm}"`);
 
         if (!searchTerm || searchTerm.length < 2) {
+            logger.debug(`Search term too short: "${searchTerm}"`);
             return res.json([]);
         }
-        const blogs = await Blog.search(searchTerm, 8);
+
+        const blogs = await Blog.search(searchTerm, RESPONSE_LIMITS.MAX_REALTIME_RESULTS);
+        logger.success(`Realtime search found ${blogs.length} results for: "${searchTerm}"`);
+
         const results = blogs.map(blog => ({
             id: blog.id,
             title: blog.title,
@@ -163,15 +228,25 @@ exports.realtimeSearch = async (req, res) => {
         }));
         res.json(results);
     } catch (error) {
-        console.error('Error in realtimeSearch:', error);
+        logger.error(`realtimeSearch error: ${error.message}`);
         res.json([]);
     }
 };
 
 exports.getCategories = async (req, res) => {
     try {
-        const categories = await Category.getAll();
+        logger.info('GET /categories - Loading categories');
+        const TTL = CACHE_TTL.CATEGORIES;
+        const cacheKey = CACHE_KEYS.CATEGORIES;
 
+        const categories = await cache.remember(cacheKey, TTL, async () => {
+            logger.debug('Fetching all categories from database');
+            const cats = await Category.getAll();
+            logger.success(`Fetched ${cats.length} categories`);
+            return cats;
+        });
+
+        logger.success('Categories page rendered');
         res.render('categories', {
             title: 'Categories - DataNext Blogs',
             description: 'Browse blog posts by category',
@@ -181,10 +256,10 @@ exports.getCategories = async (req, res) => {
             categories
         });
     } catch (error) {
-        console.error('Error in getCategories:', error);
+        logger.error(`getCategories error: ${error.message}`);
         res.status(500).render('error', {
             title: 'Error',
-            message: 'Failed to load categories'
+            message: ERRORS.CATEGORIES_LOAD
         });
     }
 };

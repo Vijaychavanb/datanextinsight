@@ -1,4 +1,6 @@
 const Lead = require('../models/Lead');
+const createLogger = require('../utils/logger');
+const logger = createLogger('CONTACT');
 
 // Pre-compile email regex for better performance
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -8,10 +10,12 @@ exports.getContactPage = async (req, res) => {
     // Check if query parameters are provided (form submission via GET)
     if (req.query.name || req.query.email || req.query.message) {
         try {
+            logger.info('GET /contact - Processing contact form submission');
             const { name, email, message } = req.query;
 
             // Validation
             if (!name || !email || !message) {
+                logger.warn('Contact form: Missing required fields');
                 return res.render('contact', {
                     title: 'Contact Us - DataNext Insights',
                     error: 'Name, Email, and Message are required fields.',
@@ -22,6 +26,7 @@ exports.getContactPage = async (req, res) => {
 
             // Email validation
             if (!EMAIL_REGEX.test(email)) {
+                logger.warn(`Contact form: Invalid email provided - ${email}`);
                 return res.render('contact', {
                     title: 'Contact Us - DataNext Insights',
                     error: 'Please enter a valid email address.',
@@ -46,8 +51,9 @@ exports.getContactPage = async (req, res) => {
                 message: message.trim()
             };
 
-            console.log('📦 Creating lead with data:', leadData);
+            logger.info(`Creating lead from contact form: ${email}`);
             const lead = await Lead.create(leadData);
+            logger.success(`Lead created successfully with ID: ${lead.id}`);
 
             // Render contact page with success flag
             const additionalScripts = `
@@ -94,6 +100,7 @@ exports.getContactPage = async (req, res) => {
                 meta_keywords: 'contact, inquiry, support, DataNext Research'
             });
         } catch (error) {
+            logger.error(`Contact form submission error: ${error.message}`);
             return res.render('contact', {
                 title: 'Contact Us - DataNext Insights',
                 error: 'An error occurred while submitting your message. Please try again.',
@@ -104,6 +111,7 @@ exports.getContactPage = async (req, res) => {
     }
 
     // Render contact page normally
+    logger.info('GET /contact - Loading contact form');
     res.set('Cache-Control', 'public, max-age=3600'); // Cache for 1 hour
     res.render('contact', {
         title: 'Contact Us - DataNext Insights',
@@ -115,10 +123,12 @@ exports.getContactPage = async (req, res) => {
 // Submit contact form (POST)
 exports.submitContactForm = async (req, res) => {
     try {
+        logger.info('POST /contact - Submitting contact form');
         const { name, email, message } = req.body;
 
         // Validation
         if (!name || !email || !message) {
+            logger.warn('POST /contact - Missing required fields');
             return res.status(400).json({
                 success: false,
                 message: 'Name, Email, and Message are required fields.'
@@ -127,6 +137,7 @@ exports.submitContactForm = async (req, res) => {
 
         // Email validation
         if (!EMAIL_REGEX.test(email)) {
+            logger.warn(`POST /contact - Invalid email: ${email}`);
             return res.status(400).json({
                 success: false,
                 message: 'Please enter a valid email address.'
@@ -148,7 +159,9 @@ exports.submitContactForm = async (req, res) => {
             message: message.trim()
         };
 
+        logger.info(`Creating lead via POST: ${email}`);
         const lead = await Lead.create(leadData);
+        logger.success(`Lead created with ID: ${lead.id}`);
 
         return res.status(201).json({
             success: true,
@@ -156,6 +169,7 @@ exports.submitContactForm = async (req, res) => {
             leadId: lead.id
         });
     } catch (error) {
+        logger.error(`Contact form submission error: ${error.message}`);
         return res.status(500).json({
             success: false,
             message: 'An error occurred while submitting your message. Please try again.',
