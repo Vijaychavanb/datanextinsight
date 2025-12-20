@@ -304,3 +304,43 @@ exports.getCategories = async (req, res) => {
         });
     }
 };
+
+/**
+ * Clear all Redis cache
+ * Security: Protected endpoint - not crawlable by search engines
+ */
+exports.clearCache = async (req, res) => {
+    try {
+        // Security check - optional: add API key or token verification
+        const apiKey = req.query.key || req.headers['x-cache-clear-key'];
+        const validKey = process.env.CACHE_CLEAR_KEY || 'datanext-cache-clear-2024';
+
+        if (apiKey !== validKey) {
+            logger.warn(`Unauthorized cache clear attempt with key: ${apiKey}`);
+            return res.status(403).json({
+                success: false,
+                message: 'Unauthorized: Invalid or missing cache clear key',
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        logger.info('🗑️  Starting cache flush...');
+        await cache.flush();
+
+        logger.success('✅ Redis cache cleared successfully');
+        res.status(200).json({
+            success: true,
+            message: 'Redis cache cleared successfully',
+            timestamp: new Date().toISOString(),
+            action: 'FLUSHALL'
+        });
+    } catch (error) {
+        logger.error(`clearCache error: ${error.message}`);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to clear cache',
+            error: error.message,
+            timestamp: new Date().toISOString()
+        });
+    }
+};
