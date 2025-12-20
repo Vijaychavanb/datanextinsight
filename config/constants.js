@@ -73,7 +73,67 @@ const REDIS = {
 const SEO = {
   DEFAULT_OG_IMAGE: '/images/default-og.jpg',
   DEFAULT_AUTHOR: 'DataNext Research',
-  TITLE_SUFFIX: ' - DataNext Blogs'
+  TITLE_SUFFIX: ' - DataNext Blogs',
+  SITE_URL: process.env.APP_URL || 'https://datanextresearch.com'
+};
+
+// Social Media Links
+const SOCIAL_LINKS = {
+  facebook: 'https://facebook.com/datanextresearch',
+  twitter: 'https://twitter.com/datanextresearch',
+  linkedin: 'https://linkedin.com/company/datanext-research',
+  instagram: 'https://instagram.com/datanextresearch',
+  youtube: 'https://youtube.com/datanextresearch'
+};
+
+// Contact Information
+const CONTACT_INFO = {
+  email: process.env.CONTACT_EMAIL || 'contact@datanextresearch.com',
+  phone: process.env.CONTACT_PHONE || '+1-800-XXX-XXXX',
+  address: 'DataNext Research, Innovation Hub, Tech Valley',
+  businessHours: {
+    weekday: '9:00 AM - 6:00 PM (Monday to Friday)',
+    weekend: 'Closed (Saturday & Sunday)'
+  }
+};
+
+// Share Icons Configuration
+const SHARE_ICONS = {
+  facebook: {
+    color: '#1877F2',
+    bgColor: 'bg-blue-600',
+    hoverBg: 'hover:bg-blue-700',
+    icon: 'facebook',
+    url: (link, title) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`
+  },
+  twitter: {
+    color: '#1DA1F2',
+    bgColor: 'bg-sky-500',
+    hoverBg: 'hover:bg-sky-600',
+    icon: 'twitter',
+    url: (link, title) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(link)}&text=${encodeURIComponent(title)}`
+  },
+  linkedin: {
+    color: '#0A66C2',
+    bgColor: 'bg-blue-700',
+    hoverBg: 'hover:bg-blue-800',
+    icon: 'linkedin',
+    url: (link, title) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`
+  },
+  whatsapp: {
+    color: '#25D366',
+    bgColor: 'bg-green-500',
+    hoverBg: 'hover:bg-green-600',
+    icon: 'whatsapp',
+    url: (link, title) => `https://wa.me/?text=${encodeURIComponent(title + ' - ' + link)}`
+  },
+  email: {
+    color: '#EA4335',
+    bgColor: 'bg-red-500',
+    hoverBg: 'hover:bg-red-600',
+    icon: 'email',
+    url: (link, title) => `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(link)}`
+  }
 };
 
 // Page Meta Information
@@ -132,6 +192,9 @@ module.exports = {
   SESSION,
   REDIS,
   SEO,
+  SOCIAL_LINKS,
+  CONTACT_INFO,
+  SHARE_ICONS,
   PAGE_META,
   DATE_FORMATS,
   ERRORS

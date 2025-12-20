@@ -142,16 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mobileMenu.classList.add('hidden');
         }
     });
-});
-window.addEventListener('scroll', function() {
-    const scrollTop = document.getElementById('scrollTop');
-    if (scrollTop) {
-        window.pageYOffset > 300 ? scrollTop.classList.remove('hidden') : scrollTop.classList.add('hidden');
-    }
-});
-document.getElementById('scrollTop').addEventListener('click', function() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-});
+
     const gridViewBtn = document.getElementById('gridViewBtn');
     const listViewBtn = document.getElementById('listViewBtn');
     const gridContainer = document.getElementById('gridContainer');
@@ -179,3 +170,38 @@ document.getElementById('scrollTop').addEventListener('click', function() {
         gridViewBtn.addEventListener('click', () => setView('grid'));
         listViewBtn.addEventListener('click', () => setView('list'));
     }
+
+    const copyBtn = document.getElementById('copyBlogLinkBtn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const article = document.querySelector('[data-blog-url]');
+            const blogUrl = article?.getAttribute('data-blog-url');
+            navigator.clipboard.writeText(blogUrl).then(() => {
+                const originalHTML = this.innerHTML;
+                const originalClass = this.className;
+                this.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>';
+                this.className = 'w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white transition-all hover:scale-110 shadow-md';
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                    this.className = originalClass;
+                }, 2000);
+            }).catch((err) => {
+                console.error('Copy failed:', err);
+                alert('Failed to copy link');
+            });
+        });
+    }
+});
+
+window.addEventListener('scroll', function() {
+    const scrollTop = document.getElementById('scrollTop');
+    if (scrollTop) {
+        window.pageYOffset > 300 ? scrollTop.classList.remove('hidden') : scrollTop.classList.add('hidden');
+    }
+});
+
+document.getElementById('scrollTop')?.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});

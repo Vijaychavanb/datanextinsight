@@ -2,20 +2,20 @@
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>DataNext Insights - Market Research &amp; Business Intelligence</title>
-    <link>http://localhost:3000</link>
+    <link>https://datanextresearch.com</link>
     <description>Latest market research reports, industry analysis, and business intelligence from DataNext Insights</description>
-    <lastBuildDate>Sat, 20 Dec 2025 18:26:12 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 20 Dec 2025 19:07:28 GMT</lastBuildDate>
     <language>en-us</language>
-    <atom:link href="http://localhost:3000/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://datanextresearch.com/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <title>DataNext Insights</title>
-      <url>http://localhost:3000/images/logo.png</url>
-      <link>http://localhost:3000</link>
+      <url>https://datanextresearch.com/images/logo.png</url>
+      <link>https://datanextresearch.com</link>
     </image>
     <item>
       <title>Top 10 Biotech Startups in Europe to Watch (2026)</title>
-      <link>http://localhost:3000/blog/top-10-biotech-startups-in-europe-to-watch-2026</link>
-      <guid isPermaLink="true">http://localhost:3000/blog/top-10-biotech-startups-in-europe-to-watch-2026</guid>
+      <link>https://datanextresearch.com/blog/top-10-biotech-startups-in-europe-to-watch-2026</link>
+      <guid isPermaLink="true">https://datanextresearch.com/blog/top-10-biotech-startups-in-europe-to-watch-2026</guid>
       <pubDate>Sat, 20 Dec 2025 10:14:50 GMT</pubDate>
       <author>DataNext Insights</author>
       <category>Healthcare</category>
@@ -24,8 +24,8 @@
     </item>
     <item>
       <title>Best Food Processing Companies in Europe (Top 10) | Market Leaders &amp; Innovation</title>
-      <link>http://localhost:3000/blog/best-food-processing-companies-europe</link>
-      <guid isPermaLink="true">http://localhost:3000/blog/best-food-processing-companies-europe</guid>
+      <link>https://datanextresearch.com/blog/best-food-processing-companies-europe</link>
+      <guid isPermaLink="true">https://datanextresearch.com/blog/best-food-processing-companies-europe</guid>
       <pubDate>Sat, 20 Dec 2025 09:10:33 GMT</pubDate>
       <author>DataNext Insights</author>
       <category>Food and Agriculture</category>

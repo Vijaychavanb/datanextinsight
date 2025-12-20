@@ -14,7 +14,7 @@ Disallow: /*?*sort=
 Disallow: /*?*filter=
 
 # Sitemaps
-Sitemap: http://localhost:3000/sitemap.xml
+Sitemap: https://datanextresearch.com/sitemap.xml
 
 # Crawl delay
 Crawl-delay: 1
