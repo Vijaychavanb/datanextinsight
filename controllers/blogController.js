@@ -12,6 +12,9 @@ exports.getHome = async (req, res) => {
         const cacheKey = CACHE_KEYS.HOME;
         const TTL = CACHE_TTL.HOMEPAGE;
 
+        // Check if data exists in cache before fetching
+        const isCachedBefore = await cache.has(cacheKey);
+
         const data = await cache.remember(cacheKey, TTL, async () => {
             logger.debug('Fetching featured and latest blogs from database');
             const featuredBlogs = await Blog.getFeatured(PAGINATION.FEATURED_BLOGS);
@@ -19,6 +22,14 @@ exports.getHome = async (req, res) => {
             logger.success(`Fetched ${featuredBlogs.length} featured and ${latestBlogs.length} latest blogs`);
             return { featuredBlogs, latestBlogs };
         });
+
+        // Check if data came from cache
+        const isCached = await cache.has(cacheKey);
+        res.set('X-Cache', isCached && isCachedBefore ? 'HIT' : 'MISS');
+        res.set('X-Cache-Key', cacheKey);
+
+        const cacheStatus = isCached && isCachedBefore ? 'REDIS' : 'DATABASE';
+        logger.success(`Homepage data from ${cacheStatus}`);
 
         const jsonLdSchema = [
             generateOrganizationSchema(),
@@ -57,6 +68,9 @@ exports.getAllBlogs = async (req, res) => {
         // Create unique cache key for each page and category
         const cacheKey = `${CACHE_KEYS.BLOG_ALL}:page${page}:cat${category || 'all'}`;
 
+        // Check if data exists in cache
+        const isCachedBefore = await cache.has(cacheKey);
+
         const data = await cache.remember(cacheKey, TTL, async () => {
             logger.debug(`Fetching blogs - Page: ${page}, Limit: ${limit}`);
             const blogs = await Blog.getAll(page, limit, category);
@@ -65,6 +79,13 @@ exports.getAllBlogs = async (req, res) => {
             logger.success(`Fetched ${blogs.length} blogs (Total: ${totalBlogs})`);
             return { blogs, totalBlogs, totalPages };
         });
+
+        // Set cache headers
+        const isCached = await cache.has(cacheKey);
+        res.set('X-Cache', isCached && isCachedBefore ? 'HIT' : 'MISS');
+        res.set('X-Cache-Key', cacheKey);
+        const cacheStatus = isCached && isCachedBefore ? 'REDIS' : 'DATABASE';
+        logger.success(`Blogs page data from ${cacheStatus}`);
 
         // Always fetch categories fresh (they change less frequently)
         const categories = await Category.getAll();
@@ -100,6 +121,9 @@ exports.getSingleBlog = async (req, res) => {
 
         logger.info(`GET /blog/${slug} - Loading single blog`);
 
+        // Check if data exists in cache
+        const isCachedBefore = await cache.has(cacheKey);
+
         const blogData = await cache.remember(cacheKey, TTL, async () => {
             logger.debug(`Fetching blog with slug: ${slug}`);
             const blog = await Blog.getBySlug(slug);
@@ -126,6 +150,13 @@ exports.getSingleBlog = async (req, res) => {
                 path: req.url
             });
         }
+
+        // Set cache headers
+        const isCached = await cache.has(cacheKey);
+        res.set('X-Cache', isCached && isCachedBefore ? 'HIT' : 'MISS');
+        res.set('X-Cache-Key', cacheKey);
+        const cacheStatus = isCached && isCachedBefore ? 'REDIS' : 'DATABASE';
+        logger.success(`Blog data from ${cacheStatus}`);
 
         const { blog, relatedBlogs, tags } = blogData;
 
@@ -239,12 +270,22 @@ exports.getCategories = async (req, res) => {
         const TTL = CACHE_TTL.CATEGORIES;
         const cacheKey = CACHE_KEYS.CATEGORIES;
 
+        // Check if data exists in cache
+        const isCachedBefore = await cache.has(cacheKey);
+
         const categories = await cache.remember(cacheKey, TTL, async () => {
             logger.debug('Fetching all categories from database');
             const cats = await Category.getAll();
             logger.success(`Fetched ${cats.length} categories`);
             return cats;
         });
+
+        // Set cache headers
+        const isCached = await cache.has(cacheKey);
+        res.set('X-Cache', isCached && isCachedBefore ? 'HIT' : 'MISS');
+        res.set('X-Cache-Key', cacheKey);
+        const cacheStatus = isCached && isCachedBefore ? 'REDIS' : 'DATABASE';
+        logger.success(`Categories data from ${cacheStatus}`);
 
         logger.success('Categories page rendered');
         res.render('categories', {
