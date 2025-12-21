@@ -4,7 +4,7 @@ const logger = createLogger('BLOG-MODEL');
 const he = require('he');
 
 // Helper function to create excerpt from HTML description
-const createExcerpt = (html, maxLength = 120) => {
+const createExcerpt = (html, maxLength = 180) => {
     if (!html) return '';
     const plainText = he.decode(html.replace(/<[^>]*>/g, ''));
     return plainText.length > maxLength
