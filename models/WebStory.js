@@ -117,7 +117,7 @@ class WebStory {
                 const alreadyViewed = await redisClient.exists(ipKey);
 
                 if (alreadyViewed) {
-                    logger.debug(`IP ${clientIp} already viewed webstory ${storyId} in last hour`);
+                    logger.info(`IP ${clientIp} already viewed webstory ${storyId} in last hour`);
                     return false;
                 }
                 await redisClient.setEx(ipKey, 3600, '1');
@@ -147,7 +147,7 @@ class WebStory {
             const pendingViews = parseInt(redisViews) || 0;
             const totalViews = dbViews + pendingViews;
 
-            logger.debug(`WebStory ${storyId}: DB=${dbViews}, Redis=${pendingViews}, Total=${totalViews}`);
+            logger.info(`WebStory ${storyId}: DB=${dbViews}, Redis=${pendingViews}, Total=${totalViews}`);
             return totalViews;
         } catch (error) {
             logger.error(`getViews error: ${error.message}`);
@@ -184,7 +184,7 @@ class WebStory {
                             await redisClient.del(key);
                             syncedCount++;
 
-                            logger.debug(`Synced ${redisViews} views for webstory ${storyId}`);
+                            logger.info(`Synced ${redisViews} views for webstory ${storyId}`);
                         }
                     } catch (err) {
                         logger.error(`Error syncing key ${key}: ${err.message}`);

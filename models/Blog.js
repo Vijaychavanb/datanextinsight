@@ -334,7 +334,7 @@ class Blog {
                 const alreadyViewed = await redisClient.exists(ipKey);
 
                 if (alreadyViewed) {
-                    logger.debug(`IP ${clientIp} already viewed blog ${blogId} in last hour`);
+                    logger.info(`IP ${clientIp} already viewed blog ${blogId} in last hour`);
                     return false;
                 }
 
@@ -371,7 +371,7 @@ class Blog {
             const pendingViews = parseInt(redisViews) || 0;
             const totalViews = dbViews + pendingViews;
 
-            logger.debug(`Blog ${blogId}: DB=${dbViews}, Redis=${pendingViews}, Total=${totalViews}`);
+            logger.info(`Blog ${blogId}: DB=${dbViews}, Redis=${pendingViews}, Total=${totalViews}`);
             return totalViews;
         } catch (error) {
             logger.error(`getViews error: ${error.message}`);
@@ -407,7 +407,7 @@ class Blog {
                             await redisClient.del(key);
                             syncedCount++;
 
-                            logger.debug(`Synced ${redisViews} views for blog ${blogId}`);
+                            logger.info(`Synced ${redisViews} views for blog ${blogId}`);
                         }
                     } catch (err) {
                         logger.error(`Error syncing key ${key}: ${err.message}`);

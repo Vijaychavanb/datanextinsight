@@ -67,13 +67,13 @@ if (process.env.REDIS_ENABLED === 'true') {
 const cacheHelper = {
   get: async (key) => {
     try {
-      logger.debug(`GET ${key}`);
+      logger.info(`GET ${key}`);
       const value = await redisClient.get(key);
       if (value) {
-        logger.debug(`GET ${key} - HIT`);
+        logger.info(`GET ${key} - HIT`);
         return JSON.parse(value);
       }
-      logger.debug(`GET ${key} - MISS`);
+      logger.info(`GET ${key} - MISS`);
       return null;
     } catch (err) {
       logger.error(`GET ${key} failed: ${err.message}`);
@@ -83,9 +83,9 @@ const cacheHelper = {
 
   set: async (key, value, expiresIn = 3600) => {
     try {
-      logger.debug(`SET ${key} (expires in ${expiresIn}s)`);
+      logger.info(`SET ${key} (expires in ${expiresIn}s)`);
       await redisClient.setEx(key, expiresIn, JSON.stringify(value));
-      logger.debug(`SET ${key} - OK`);
+      logger.info(`SET ${key} - OK`);
       return true;
     } catch (err) {
       logger.error(`SET ${key} failed: ${err.message}`);
@@ -95,9 +95,9 @@ const cacheHelper = {
 
   delete: async (key) => {
     try {
-      logger.debug(`DEL ${key}`);
+      logger.info(`DEL ${key}`);
       await redisClient.del(key);
-      logger.debug(`DEL ${key} - OK`);
+      logger.info(`DEL ${key} - OK`);
       return true;
     } catch (err) {
       logger.error(`DEL ${key} failed: ${err.message}`);
@@ -119,9 +119,9 @@ const cacheHelper = {
 
   exists: async (key) => {
     try {
-      logger.debug(`EXISTS ${key}`);
+      logger.info(`EXISTS ${key}`);
       const result = await redisClient.exists(key);
-      logger.debug(`EXISTS ${key} - ${result === 1 ? 'YES' : 'NO'}`);
+      logger.info(`EXISTS ${key} - ${result === 1 ? 'YES' : 'NO'}`);
       return result === 1;
     } catch (err) {
       logger.error(`EXISTS ${key} failed: ${err.message}`);
@@ -131,9 +131,9 @@ const cacheHelper = {
 
   getTTL: async (key) => {
     try {
-      logger.debug(`TTL ${key}`);
+      logger.info(`TTL ${key}`);
       const ttl = await redisClient.ttl(key);
-      logger.debug(`TTL ${key} - ${ttl}s`);
+      logger.info(`TTL ${key} - ${ttl}s`);
       return ttl;
     } catch (err) {
       logger.error(`TTL ${key} failed: ${err.message}`);
