@@ -204,5 +204,6 @@ module.exports = {
   SHARE_ICONS,
   PAGE_META,
   DATE_FORMATS,
-  ERRORS
+  ERRORS,
+  ALLOWED_ORIGINS
 };
