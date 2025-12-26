@@ -24,10 +24,10 @@ app.use(helmet({
         directives: {
             defaultSrc: ["'self'"],
             styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://cdn.ampproject.org", "https://fonts.googleapis.com"],
-            scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://cdn.ampproject.org"],
+            scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://cdn.ampproject.org", "https://www.googletagmanager.com"],
             imgSrc: ["'self'", "data:", "https:", "http:"],
             fontSrc: ["'self'", "data:", "https://cdn.ampproject.org", "https://fonts.gstatic.com"],
-            connectSrc: ["'self'", "https://cdn.ampproject.org", "https://fonts.googleapis.com", "https://fonts.gstatic.com"],
+            connectSrc: ["'self'", "https://cdn.ampproject.org", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://www.google-analytics.com"],
             frameSrc: ["'self'", "https://cdn.ampproject.org"],
         }
     }
