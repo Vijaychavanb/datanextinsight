@@ -205,3 +205,13 @@ window.addEventListener('scroll', function() {
 document.getElementById('scrollTop')?.addEventListener('click', function() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+window.addEventListener('load', function() {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=G-9RD43473ZC';
+    document.head.appendChild(script);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-9RD43473ZC');
+});
