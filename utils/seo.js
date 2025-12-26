@@ -3,7 +3,7 @@
 // Generate meta tags for pages
 exports.generateMetaTags = (data) => {
     const {
-        title = 'DataNext Blogs',
+        title = 'DataNext Insights Blogs',
         description = 'Your source for quality blog content',
         keywords = 'blog, articles, technology',
         author = 'DataNext',
@@ -79,7 +79,7 @@ exports.generateStructuredData = (blog) => {
         },
         "publisher": {
             "@type": "Organization",
-            "name": "DataNext Blogs",
+            "name": "DataNext Insights Blogs",
             "logo": {
                 "@type": "ImageObject",
                 "url": `${process.env.APP_URL}/images/logo.png`

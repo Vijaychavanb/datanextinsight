@@ -16,7 +16,7 @@
         }
         %>
         <title>
-            <%= story.title %> - DataNext Blogs
+            <%= story.title %> - DataNext Insights Blogs
         </title>
         <link rel="canonical" href="<%= process.env.APP_URL || 'http://localhost:3000' %>/webstory/<%= story.slug %>">
         <meta name="description" content="<%= story.meta_description || story.title %>">
@@ -204,7 +204,7 @@
                     <amp-story-grid-layer template="vertical">
                         <div class="align-center">
                             <h2 class="story-title">Thanks for Reading!</h2>
-                            <p class="story-text">Discover more stories on DataNext Blogs</p>
+                            <p class="story-text">Discover more stories on DataNext Insights Blogs</p>
                         </div>
                     </amp-story-grid-layer>
                     <amp-story-page-attachment layout="nodisplay" href="/webstories" data-cta-text="View More Stories">
@@ -253,7 +253,7 @@
         },
         "publisher": {
             "@type": "Organization",
-            "name": "DataNext Blogs",
+            "name": "DataNext Insights Blogs",
             "logo": {
                 "@type": "ImageObject",
                 "url": "<%= process.env.APP_URL || 'http://localhost:3000' %>/images/logo.png"

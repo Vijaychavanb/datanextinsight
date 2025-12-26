@@ -15,7 +15,7 @@ exports.getWebStories = async (req, res) => {
         logger.success(`Loaded ${stories.length} web stories for page ${page}`);
 
         res.render('webstories', {
-            title: 'Web Stories - DataNext Blogs',
+            title: 'Web Stories - DataNext Insights Blogs',
             description: 'Discover engaging visual stories',
             keywords: 'web stories, visual content, stories',
             canonicalUrl: `${process.env.APP_URL}/webstories`,

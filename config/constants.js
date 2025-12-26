@@ -73,7 +73,7 @@ const REDIS = {
 const SEO = {
   DEFAULT_OG_IMAGE: '/images/default-og.jpg',
   DEFAULT_AUTHOR: 'DataNext Research',
-  TITLE_SUFFIX: ' - DataNext Blogs',
+  TITLE_SUFFIX: ' - DataNext Insights Blogs',
   SITE_URL: process.env.APP_URL || 'https://datanextresearch.com'
 };
 
@@ -139,7 +139,7 @@ const SHARE_ICONS = {
 // Page Meta Information
 const PAGE_META = {
   HOME: {
-    title: 'DataNext Blogs - Insights on Technology, Business & Innovation',
+    title: 'DataNext Insights Blogs - Insights on Technology, Business & Innovation',
     description: 'Discover expert insights on technology trends, business strategies, data analytics, and digital transformation. Stay ahead with DataNext Research comprehensive blog articles.',
     keywords: 'technology blogs, business insights, data analytics, digital transformation, innovation, market research, industry trends'
   },

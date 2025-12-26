@@ -1,4 +1,4 @@
-# DataNext Blogs
+# DataNext Insights Blogs
 
 A modern, SEO-friendly Node.js blogging website that displays content from MySQL database using EJS templates and Tailwind CSS.
 
