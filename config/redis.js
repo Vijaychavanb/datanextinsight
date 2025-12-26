@@ -105,17 +105,11 @@ const cacheHelper = {
     }
   },
 
-  clear: async (prefix = process.env.CACHE_PREFIX || 'datanext_') => {
+  clear: async (prefix) => {
     try {
-      logger.info(`Clearing cache with prefix: ${prefix}`);
-      const pattern = `${prefix}*`;
-      const keys = await redisClient.keys(pattern);
-      if (keys.length > 0) {
-        await redisClient.del(keys);
-        logger.success(`Cleared ${keys.length} cache keys`);
-      } else {
-        logger.info(`No cache keys found with prefix: ${prefix}`);
-      }
+      logger.info('Clearing all cache data...');
+      await redisClient.flushDb();
+      logger.success('All cache cleared successfully');
       return true;
     } catch (err) {
       logger.error(`Clear cache failed: ${err.message}`);
