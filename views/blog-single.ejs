@@ -92,7 +92,7 @@
             <% if (blog.image) { %>
                 <div class="mb-8">
                     <img src="<%= blog.image %>" alt="<%= blog.title %>" class="w-full h-auto rounded-lg shadow-lg"
-                        width="800" height="400" style="max-height: 500px; object-fit: cover;">
+                        width="800" height="400" loading="lazy" style="max-height: 500px; object-fit: cover;">
                 </div>
                 <% } %>
                     <header class="mb-3">
