@@ -10,7 +10,7 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <!-- Google & Bing Verification Tags -->
     <meta name="google-site-verification" content="<%= process.env.GOOGLE_SITE_VERIFICATION || '' %>">
-    <meta name="msvalidate.01" content="<%= process.env.BING_SITE_VERIFICATION || '' %>">
+    <meta name="msvalidate.01" content="<%= process.env.BING_SITE_VERIFICATION || '' %> /">
     <!-- Additional SEO Meta Tags -->
     <meta name="language" content="English">
     <meta name="revisit-after" content="7 days">
@@ -43,8 +43,6 @@
     <meta name="twitter:creator" content="@datanext">
     <link rel="icon" type="image/svg+xml" href="/images/favicon.png">
     <link rel="apple-touch-icon" href="/images/favicon.png">
-
-    <!-- Critical styles inline for above-the-fold content -->
     <style>
         body {
             margin: 0;
@@ -56,16 +54,12 @@
             display: block;
         }
     </style>
-
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
 
     <% if (process.env.NODE_ENV==='production' ) { %>
-        <!-- Production: Use pre-compiled Tailwind CSS -->
         <link rel="stylesheet" href="/css/style.css">
         <% } else { %>
-            <!-- Development: Use Tailwind CDN for convenience -->
             <script src="https://cdn.tailwindcss.com"></script>
             <script>
                 tailwind.config = {
@@ -83,12 +77,9 @@
                 }
             </script>
             <% } %>
-
                 <% if (typeof additionalHead !=='undefined' ) { %>
                     <%- additionalHead %>
                         <% } %>
-
-                            <!-- JSON-LD Structured Data -->
                             <% if (typeof jsonLdSchema !=='undefined' && jsonLdSchema) { %>
                                 <script type="application/ld+json">
                         <%- JSON.stringify(jsonLdSchema) %>

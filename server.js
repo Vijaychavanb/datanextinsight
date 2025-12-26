@@ -7,11 +7,7 @@ const expressLayouts = require('express-ejs-layouts');
 const session = require('express-session');
 const RedisStore = require('connect-redis').default;
 require('dotenv').config();
-
-// Import Redis configuration
 const { redisClient, isRedisConnected } = require('./config/redis');
-
-// Import sitemap and RSS generator
 const { generateSitemap, generateRobotsTxt, generateRSSFeed, generateSitemapIndex } = require('./utils/sitemap');
 
 console.log('Server starting soon and works...');
@@ -60,10 +56,7 @@ app.use((req, res, next) => {
     next();
 });
 
-// Logging middleware
 app.use(morgan('dev'));
-
-// Configure session store (will be set after Redis connection)
 let sessionMiddleware;
 
 async function initializeSession() {
@@ -96,17 +89,12 @@ async function initializeSession() {
     app.use(sessionMiddleware);
 }
 
-// Wait a moment for Redis to initialize, then setup session
 setTimeout(initializeSession, 100);
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
 app.use(express.static(path.join(__dirname, 'public')));
-
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-
 app.use(expressLayouts);
 app.set('layout', 'layout');
 app.set('layout extractScripts', true);
@@ -138,7 +126,6 @@ app.listen(PORT, '0.0.0.0', async () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
     console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
 
-    // Generate sitemap, robots.txt, RSS feed, and sitemap index on server startup
     try {
         await generateSitemap();
         await generateRobotsTxt();
@@ -148,8 +135,6 @@ app.listen(PORT, '0.0.0.0', async () => {
     } catch (error) {
         console.error('⚠️ Failed to generate SEO files:', error);
     }
-
-    // Pre-warm cache for faster first page loads
     try {
         console.log('🔥 Pre-warming cache...');
         const Blog = require('./models/Blog');
