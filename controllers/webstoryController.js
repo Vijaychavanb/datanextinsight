@@ -48,7 +48,10 @@ exports.getSingleWebStory = async (req, res) => {
             });
         }
 
-        // Parse slides if stored as JSON string
+        const clientIp = req.ip || req.connection.remoteAddress;
+        logger.info(`Incrementing views for web story ID ${story.id} from IP ${clientIp}`);
+        await WebStory.incrementViews(story.id, clientIp);
+
         let slides = [];
         if (story.slides) {
             try {
@@ -62,9 +65,8 @@ exports.getSingleWebStory = async (req, res) => {
         story.slides = slides;
         logger.success(`Loaded web story: ${story.title} (${slides.length} slides)`);
 
-        // Render AMP version for better SEO
         res.render('webstory-single-amp', {
-            layout: false, // Disable default layout for AMP stories
+            layout: false,
             story,
             title: story.meta_title || story.title,
             description: story.meta_description || 'Read this web story',
@@ -75,6 +77,30 @@ exports.getSingleWebStory = async (req, res) => {
         res.status(500).render('error', {
             title: 'Error',
             message: 'Failed to load web story'
+        });
+    }
+};
+
+// Sync webstory views to database
+exports.syncViews = async (req, res) => {
+    try {
+        logger.info('🔄 WebStory view sync request received');
+
+        const syncedCount = await WebStory.syncViewsToDB();
+
+        res.status(200).json({
+            success: true,
+            message: 'WebStory views synced successfully',
+            synced: syncedCount,
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        logger.error(`syncViews error: ${error.message}`);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to sync webstory views',
+            error: error.message,
+            timestamp: new Date().toISOString()
         });
     }
 };

@@ -1,7 +1,9 @@
 const db = require('../config/database');
+const { redisClient } = require('../config/redis');
+const createLogger = require('../utils/logger');
+const logger = createLogger('WEBSTORY-MODEL');
 
 class WebStory {
-    // Get all web stories with pagination
     static async getAll(page = 1, limit = 12) {
         const offset = (page - 1) * limit;
         const query = `
@@ -104,6 +106,98 @@ class WebStory {
 
         const [rows] = await db.query(query, [categoryId, limit]);
         return rows;
+    }
+
+    // Increment view count in Redis (fast, atomic)
+    static async incrementViews(storyId, clientIp = null) {
+        try {
+            const viewKey = `webstory:views:${storyId}`;
+            if (clientIp) {
+                const ipKey = `webstory:viewed:${storyId}:${clientIp}`;
+                const alreadyViewed = await redisClient.exists(ipKey);
+
+                if (alreadyViewed) {
+                    logger.debug(`IP ${clientIp} already viewed webstory ${storyId} in last hour`);
+                    return false;
+                }
+                await redisClient.setEx(ipKey, 3600, '1');
+            }
+
+            await redisClient.incr(viewKey);
+            await redisClient.expire(viewKey, 86400);
+
+            logger.success(`Incremented Redis views for webstory ${storyId}`);
+            return true;
+        } catch (error) {
+            logger.error(`incrementViews error: ${error.message}`);
+            throw error;
+        }
+    }
+
+    // Get total views from Redis + Database
+    static async getViews(storyId) {
+        try {
+            const viewKey = `webstory:views:${storyId}`;
+            const [redisViews, dbResult] = await Promise.all([
+                redisClient.get(viewKey),
+                db.query('SELECT views FROM webstories WHERE id = ?', [storyId])
+            ]);
+
+            const dbViews = dbResult[0]?.[0]?.views || 0;
+            const pendingViews = parseInt(redisViews) || 0;
+            const totalViews = dbViews + pendingViews;
+
+            logger.debug(`WebStory ${storyId}: DB=${dbViews}, Redis=${pendingViews}, Total=${totalViews}`);
+            return totalViews;
+        } catch (error) {
+            logger.error(`getViews error: ${error.message}`);
+            throw error;
+        }
+    }
+
+    // Sync Redis view counts to MySQL (run periodically via cron/worker)
+    static async syncViewsToDB() {
+        try {
+            logger.info('Starting webstories views sync from Redis to MySQL...');
+            const pattern = 'webstory:views:*';
+            let cursor = 0;
+            let syncedCount = 0;
+
+            do {
+                const reply = await redisClient.scan(cursor, {
+                    MATCH: pattern,
+                    COUNT: 100
+                });
+
+                cursor = reply.cursor;
+                const keys = reply.keys;
+                for (const key of keys) {
+                    try {
+                        const storyId = key.split(':')[2];
+                        const redisViews = await redisClient.get(key);
+
+                        if (redisViews && parseInt(redisViews) > 0) {
+                            await db.query(
+                                'UPDATE webstories SET views = views + ? WHERE id = ?',
+                                [parseInt(redisViews), storyId]
+                            );
+                            await redisClient.del(key);
+                            syncedCount++;
+
+                            logger.debug(`Synced ${redisViews} views for webstory ${storyId}`);
+                        }
+                    } catch (err) {
+                        logger.error(`Error syncing key ${key}: ${err.message}`);
+                    }
+                }
+            } while (cursor !== 0);
+
+            logger.success(`Synced ${syncedCount} webstories views to database`);
+            return syncedCount;
+        } catch (error) {
+            logger.error(`syncViewsToDB error: ${error.message}`);
+            throw error;
+        }
     }
 }
 

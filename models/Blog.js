@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { redisClient } = require('../config/redis');
 const createLogger = require('../utils/logger');
 const logger = createLogger('BLOG-MODEL');
 const he = require('he');
@@ -26,6 +27,7 @@ class Blog {
                     blogs.featured,
                     blogs.createdAt,
                     blogs.categoryId,
+                    blogs.views,
                     categories.name as category,
                     categories.slug as category_slug,
                     GROUP_CONCAT(tags.name SEPARATOR ', ') as tag_names
@@ -98,6 +100,7 @@ class Blog {
                     blogs.meta_description,
                     blogs.meta_keywords,
                     blogs.website,
+                    blogs.views,
                     blogs.createdAt,
                     blogs.categoryId,
                     categories.name as category,
@@ -114,6 +117,7 @@ class Blog {
 
             const [rows] = await db.query(query, [slug]);
             if (rows && rows[0]) {
+                rows[0].views = await this.getViews(rows[0].id);
                 logger.success(`Blog found: ${rows[0].title}`);
             }
             return rows && rows[0] ? rows[0] : null;
@@ -135,6 +139,7 @@ class Blog {
                     blogs.description,
                     blogs.meta_description,
                     blogs.website,
+                    blogs.views,
                     blogs.createdAt,
                     categories.name as category
                 FROM blogs
@@ -187,6 +192,7 @@ class Blog {
                     blogs.description,
                     blogs.meta_description,
                     blogs.website,
+                    blogs.views,
                     blogs.createdAt,
                     categories.name as category
                 FROM blogs
@@ -237,6 +243,7 @@ class Blog {
                     blogs.description,
                     blogs.meta_description,
                     blogs.website,
+                    blogs.views,
                     blogs.createdAt,
                     categories.name as category
                 FROM blogs
@@ -316,11 +323,103 @@ class Blog {
         }
     }
 
-    // Increment view count - Disabled: views column doesn't exist in the database
-    static async incrementViews(id) {
-        // This function is disabled because the 'views' column does not exist in the blogs table
-        // If you want to track views, add the column first: ALTER TABLE blogs ADD COLUMN views INT DEFAULT 0;
-        return true;
+    // Increment view count in Redis (fast, atomic)
+    static async incrementViews(blogId, clientIp = null) {
+        try {
+            const viewKey = `blog:views:${blogId}`;
+
+            // Optional: Prevent fake views - increment once per IP per hour
+            if (clientIp) {
+                const ipKey = `blog:viewed:${blogId}:${clientIp}`;
+                const alreadyViewed = await redisClient.exists(ipKey);
+
+                if (alreadyViewed) {
+                    logger.debug(`IP ${clientIp} already viewed blog ${blogId} in last hour`);
+                    return false;
+                }
+
+                // Mark this IP as viewed
+                await redisClient.setEx(ipKey, 3600, '1');
+            }
+
+            // Atomic increment in Redis
+            await redisClient.incr(viewKey);
+
+            // Set expiry to 24 hours if key doesn't exist yet
+            await redisClient.expire(viewKey, 86400);
+
+            logger.success(`Incremented Redis views for blog ${blogId}`);
+            return true;
+        } catch (error) {
+            logger.error(`incrementViews error: ${error.message}`);
+            throw error;
+        }
+    }
+
+    // Get total views from Redis + Database
+    static async getViews(blogId) {
+        try {
+            const viewKey = `blog:views:${blogId}`;
+
+            // Get Redis views in parallel with DB query
+            const [redisViews, dbResult] = await Promise.all([
+                redisClient.get(viewKey),
+                db.query('SELECT views FROM blogs WHERE id = ?', [blogId])
+            ]);
+
+            const dbViews = dbResult[0]?.[0]?.views || 0;
+            const pendingViews = parseInt(redisViews) || 0;
+            const totalViews = dbViews + pendingViews;
+
+            logger.debug(`Blog ${blogId}: DB=${dbViews}, Redis=${pendingViews}, Total=${totalViews}`);
+            return totalViews;
+        } catch (error) {
+            logger.error(`getViews error: ${error.message}`);
+            throw error;
+        }
+    }
+
+    // Sync Redis view counts to MySQL (run periodically via cron/worker)
+    static async syncViewsToDB() {
+        try {
+            logger.info('Starting views sync from Redis to MySQL...');
+            const pattern = 'blog:views:*';
+            let cursor = 0;
+            let syncedCount = 0;
+
+            do {
+                const reply = await redisClient.scan(cursor, {
+                    MATCH: pattern,
+                    COUNT: 100
+                });
+
+                cursor = reply.cursor;
+                const keys = reply.keys;
+                for (const key of keys) {
+                    try {
+                        const blogId = key.split(':')[2];
+                        const redisViews = await redisClient.get(key);
+                        if (redisViews && parseInt(redisViews) > 0) {
+                            await db.query(
+                                'UPDATE blogs SET views = views + ? WHERE id = ?',
+                                [parseInt(redisViews), blogId]
+                            );
+                            await redisClient.del(key);
+                            syncedCount++;
+
+                            logger.debug(`Synced ${redisViews} views for blog ${blogId}`);
+                        }
+                    } catch (err) {
+                        logger.error(`Error syncing key ${key}: ${err.message}`);
+                    }
+                }
+            } while (cursor !== 0);
+            logger.success(`Synced ${syncedCount} blogs views to database`);
+            return syncedCount;
+        } catch (error) {
+            logger.error(`syncViewsToDB error: ${error.message}`);
+            throw error;
+        }
     }
 }
 

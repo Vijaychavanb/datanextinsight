@@ -15,5 +15,10 @@ router.get('/blog/:slug', blogController.getSingleBlog);
 // Cache management endpoint - protected and not indexed by search engines
 router.get('/admin/clear-cache', blogController.clearCache);
 
+// API endpoints for cron jobs
+router.get('/api/sync-views', blogController.syncViews);
+router.get('/api/sync-webstory-views', webstoryController.syncViews);
+router.get('/api/warm-cache', blogController.warmCache);
+
 module.exports = router;
 

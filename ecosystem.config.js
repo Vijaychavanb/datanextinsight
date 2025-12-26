@@ -23,5 +23,23 @@ module.exports = {
         NODE_ENV: 'production'
       }
     }
+  ],
+
+  // Cron jobs
+  cron: [
+    {
+      cron: '*/5 * * * *',
+      apps: ['datanextblogs'],
+      script: 'curl -s http://localhost:3000/api/sync-views'
+    },
+    {
+      cron: '0 3 * * *',
+      apps: ['datanextblogs'],
+      script: 'curl -s http://localhost:3000/api/warm-cache'
+    },
+    {
+      cron: '*/3 * * * *',
+      script: 'curl -s http://localhost:3000/api/sync-webstory-views'
+    }
   ]
 };

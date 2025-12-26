@@ -131,7 +131,10 @@ exports.getSingleBlog = async (req, res) => {
 
         const { blog, relatedBlogs, tags } = blogData;
 
-        await Blog.incrementViews(blog.id);
+        // Increment views with IP throttling (once per IP per hour)
+        const clientIp = req.ip || req.connection.remoteAddress;
+        logger.info(`Incrementing views for blog ID ${blog.id} from IP ${clientIp}`);
+        await Blog.incrementViews(blog.id, clientIp);
 
         const categories = await cache.remember(CACHE_KEYS.CATEGORIES, CACHE_TTL.CATEGORIES, async () => {
             return await Category.getAll();
@@ -284,6 +287,73 @@ exports.clearCache = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Failed to clear cache',
+            error: error.message,
+            timestamp: new Date().toISOString()
+        });
+    }
+};
+
+// Sync Redis views to database
+exports.syncViews = async (req, res) => {
+    try {
+        logger.info('🔄 View sync request received');
+
+        const Blog = require('../models/Blog');
+        const WebStory = require('../models/WebStory');
+
+        const [blogSynced, webstorySynced] = await Promise.all([
+            Blog.syncViewsToDB(),
+            WebStory.syncViewsToDB()
+        ]);
+
+        res.status(200).json({
+            success: true,
+            message: 'Views synced successfully',
+            blogs: blogSynced,
+            webstories: webstorySynced,
+            total: blogSynced + webstorySynced,
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        logger.error(`syncViews error: ${error.message}`);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to sync views',
+            error: error.message,
+            timestamp: new Date().toISOString()
+        });
+    }
+};
+
+// Warm up cache
+exports.warmCache = async (req, res) => {
+    try {
+        logger.info('🔥 Cache warm-up request received');
+
+        const { CACHE_TTL, CACHE_KEYS, PAGINATION } = require('../config/constants');
+
+        await cache.remember(CACHE_KEYS.HOME, CACHE_TTL.HOMEPAGE, async () => {
+            const featuredBlogs = await Blog.getFeatured(PAGINATION.FEATURED_BLOGS);
+            const latestBlogs = await Blog.getLatest(PAGINATION.LATEST_BLOGS);
+            return { featuredBlogs, latestBlogs };
+        });
+
+        await cache.remember(CACHE_KEYS.CATEGORIES, CACHE_TTL.CATEGORIES, async () => {
+            return await Category.getAll();
+        });
+
+        logger.success('✅ Cache warmed up successfully');
+
+        res.status(200).json({
+            success: true,
+            message: 'Cache warmed up successfully',
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        logger.error(`warmCache error: ${error.message}`);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to warm cache',
             error: error.message,
             timestamp: new Date().toISOString()
         });
