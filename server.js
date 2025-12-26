@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const cors = require('cors');
 const compression = require('compression');
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -26,6 +27,24 @@ app.use(helmet({
             connectSrc: ["'self'", "https://cdn.ampproject.org", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://www.google-analytics.com"],
             frameSrc: ["'self'", "https://cdn.ampproject.org"],
         }
+    }
+}));
+
+app.use(cors({
+    origin: [
+        'https://analytics.meticulousresearch.com',
+        'https://datanextinsights.com',
+        'http://localhost:3000'
+    ],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+app.use(express.static('public', {
+    setHeaders: (res, path, stat) => {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     }
 }));
 
