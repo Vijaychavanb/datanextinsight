@@ -32,7 +32,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 try {
                     const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
                     const results = await response.json();
-
                     if (results.length === 0) {
                         searchResults.innerHTML = '<div class="p-3 text-center text-gray-500 text-sm">No results found</div>';
                     } else {
@@ -142,7 +141,6 @@ document.addEventListener('DOMContentLoaded', function() {
             mobileMenu.classList.add('hidden');
         }
     });
-
     const gridViewBtn = document.getElementById('gridViewBtn');
     const listViewBtn = document.getElementById('listViewBtn');
     const gridContainer = document.getElementById('gridContainer');
@@ -170,7 +168,6 @@ document.addEventListener('DOMContentLoaded', function() {
         gridViewBtn.addEventListener('click', () => setView('grid'));
         listViewBtn.addEventListener('click', () => setView('list'));
     }
-
     const copyBtn = document.getElementById('copyBlogLinkBtn');
     if (copyBtn) {
         copyBtn.addEventListener('click', function(e) {
@@ -194,35 +191,28 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
-
 window.addEventListener('scroll', function() {
     const scrollTop = document.getElementById('scrollTop');
     if (scrollTop) {
         window.pageYOffset > 300 ? scrollTop.classList.remove('hidden') : scrollTop.classList.add('hidden');
     }
 });
-
 document.getElementById('scrollTop')?.addEventListener('click', function() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });
-
 window.addEventListener('load', function () {
     window.dataLayer = window.dataLayer || [];
-
     function gtag() {
         dataLayer.push(arguments);
     }
-
     const script = document.createElement('script');
     script.src = 'https://www.googletagmanager.com/gtag/js?id=G-9RD43473ZC';
     script.async = true;
-
     script.onload = function () {
         gtag('js', new Date());
         gtag('config', 'G-9RD43473ZC', {
             send_page_view: true
         });
     };
-
     document.head.appendChild(script);
 });

@@ -8,7 +8,7 @@
     "dev": "nodemon server.js",
     "redis": "node start-redis.js",
     "redis:dev": "concurrently \"npm run redis\" \"npm run dev\"",
-    "build:css": "tailwindcss -i ./public/css/input.css -o ./public/css/style.css",
+    "build:css": "tailwindcss -i ./public/css/input.css -o ./public/css/style.css --minify",
     "build:css:watch": "tailwindcss -i ./public/css/input.css -o ./public/css/style.css --watch"
   },
   "keywords": [
