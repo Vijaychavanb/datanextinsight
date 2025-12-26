@@ -10,6 +10,7 @@ const RedisStore = require('connect-redis').default;
 require('dotenv').config();
 const { redisClient, isRedisConnected } = require('./config/redis');
 const { generateSitemap, generateRobotsTxt, generateRSSFeed, generateSitemapIndex } = require('./utils/sitemap');
+const { ALLOWED_ORIGINS } = require('./config/constants');
 
 console.log('Server starting soon and works...');
 
@@ -27,23 +28,27 @@ app.use(helmet({
             connectSrc: ["'self'", "https://cdn.ampproject.org", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://www.google-analytics.com"],
             frameSrc: ["'self'", "https://cdn.ampproject.org"],
         }
-    }
+    },
+    crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
 app.use(cors({
-    origin: [
-        'https://analytics.meticulousresearch.com',
-        'https://datanextinsights.com',
-        'http://localhost:3000'
-    ],
+    origin: ALLOWED_ORIGINS,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
+app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (ALLOWED_ORIGINS.includes(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    }
+    next();
+});
+
 app.use(express.static('public', {
     setHeaders: (res, path, stat) => {
-        res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     }
 }));

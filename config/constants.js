@@ -37,6 +37,13 @@ const RESPONSE_LIMITS = {
   MAX_RELATED_POSTS: 3
 };
 
+// Allowed CORS Origins
+const ALLOWED_ORIGINS = [
+  'https://analytics.meticulousresearch.com',
+  'https://datanextinsights.com',
+  'http://localhost:3000'
+];
+
 // HTTP Status codes (for reference)
 const HTTP_STATUS = {
   OK: 200,
