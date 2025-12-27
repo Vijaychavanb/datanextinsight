@@ -34,6 +34,14 @@ jobs:
             echo "➡️ Install dependencies (Node 16)"
             $NPM_BIN install --omit=dev
 
+            echo "➡️ Run Integration Tests (IT)"
+            $NPM_BIN run it
+            echo "✅ Integration Tests passed"
+
+            echo "➡️ Run Unit Tests (IT)"
+            $NPM_BIN run test
+            echo "✅ Unit Tests passed"
+
             echo "➡️ Verify Redis is running"
             redis-cli ping || echo "⚠️ Redis not responding"
 

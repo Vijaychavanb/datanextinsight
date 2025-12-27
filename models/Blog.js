@@ -126,7 +126,6 @@ class Blog {
             `;
 
             const [rows] = await db.query(query, [slug]);
-            console.log(rows);
             if (rows && rows[0]) {
                 // Parse image JSON if it exists
                 if (rows[0].image && typeof rows[0].image === 'string') {

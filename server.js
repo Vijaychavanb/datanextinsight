@@ -146,38 +146,43 @@ app.use((err, req, res, next) => {
     });
 });
 
-app.listen(PORT, '0.0.0.0', async () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
+// Export app for tests. Start server only if this file is run directly.
+module.exports = app;
 
-    try {
-        await generateSitemap();
-        await generateRobotsTxt();
-        await generateRSSFeed();
-        await generateSitemapIndex();
-        console.log('✅ SEO files ready');
-    } catch (error) {
-        console.error('⚠️ Failed to generate SEO files:', error);
-    }
-    try {
-        console.log('🔥 Pre-warming cache...');
-        const Blog = require('./models/Blog');
-        const Category = require('./models/Category');
-        const cache = require('./utils/cache');
-        const { CACHE_TTL, CACHE_KEYS, PAGINATION } = require('./config/constants');
+if (require.main === module) {
+    app.listen(PORT, '0.0.0.0', async () => {
+        console.log(`🚀 Server running on http://localhost:${PORT}`);
+        console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
 
-        await cache.remember(CACHE_KEYS.HOME, CACHE_TTL.HOMEPAGE, async () => {
-            const featuredBlogs = await Blog.getFeatured(PAGINATION.FEATURED_BLOGS);
-            const latestBlogs = await Blog.getLatest(PAGINATION.LATEST_BLOGS);
-            return { featuredBlogs, latestBlogs };
-        });
+        try {
+            await generateSitemap();
+            await generateRobotsTxt();
+            await generateRSSFeed();
+            await generateSitemapIndex();
+            console.log('✅ SEO files ready');
+        } catch (error) {
+            console.error('⚠️ Failed to generate SEO files:', error);
+        }
+        try {
+            console.log('🔥 Pre-warming cache...');
+            const Blog = require('./models/Blog');
+            const Category = require('./models/Category');
+            const cache = require('./utils/cache');
+            const { CACHE_TTL, CACHE_KEYS, PAGINATION } = require('./config/constants');
 
-        await cache.remember(CACHE_KEYS.CATEGORIES, CACHE_TTL.CATEGORIES, async () => {
-            return await Category.getAll();
-        });
+            await cache.remember(CACHE_KEYS.HOME, CACHE_TTL.HOMEPAGE, async () => {
+                const featuredBlogs = await Blog.getFeatured(PAGINATION.FEATURED_BLOGS);
+                const latestBlogs = await Blog.getLatest(PAGINATION.LATEST_BLOGS);
+                return { featuredBlogs, latestBlogs };
+            });
 
-        console.log('✅ Cache pre-warmed');
-    } catch (error) {
-        console.error('⚠️ Failed to pre-warm cache:', error.message);
-    }
-});
+            await cache.remember(CACHE_KEYS.CATEGORIES, CACHE_TTL.CATEGORIES, async () => {
+                return await Category.getAll();
+            });
+
+            console.log('✅ Cache pre-warmed');
+        } catch (error) {
+            console.error('⚠️ Failed to pre-warm cache:', error.message);
+        }
+    });
+}

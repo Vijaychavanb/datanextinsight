@@ -190,6 +190,20 @@ const ERRORS = {
   CACHE_ERROR: 'Cache operation failed'
 };
 
+const sampleBlogsIT = {
+  title: `IT Test Blog ${Date.now()}`,
+  slug: `it-test-blog-${Date.now()}`,
+  image: process.env.INTEGRATION_IMAGE_BASE64 || '',
+  description: '<p>Integration test blog</p>',
+  featured: 0,
+  meta_description: 'Integration test meta_description',
+  meta_keywords: 'integration,test,meta_keywords',
+  website: 'datanext blog',
+  isActive: 1,
+  categoryId: 17,
+  published_at: "2025-12-22 00:00:00"
+};
+
 module.exports = {
   CACHE_TTL,
   CACHE_KEYS,
@@ -205,5 +219,6 @@ module.exports = {
   PAGE_META,
   DATE_FORMATS,
   ERRORS,
-  ALLOWED_ORIGINS
+  ALLOWED_ORIGINS,
+  sampleBlogsIT
 };
