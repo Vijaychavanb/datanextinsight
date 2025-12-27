@@ -40,12 +40,12 @@ jobs:
             # run integration tests
             $NPM_BIN run it
 
-            # optionally remove installed test packages to shrink disk usage
-            rm -rf node_modules/mocha node_modules/chai node_modules/supertest node_modules/axios
-
             echo "➡️ Run Unit Tests (IT)"
             $NPM_BIN run test
             echo "✅ Unit Tests passed"
+
+            # optionally remove installed test packages to shrink disk usage
+            rm -rf node_modules/mocha node_modules/chai node_modules/supertest node_modules/axios
 
             echo "➡️ Verify Redis is running"
             redis-cli ping || echo "⚠️ Redis not responding"
