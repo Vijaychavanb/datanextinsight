@@ -128,7 +128,14 @@ class Blog {
             const [rows] = await db.query(query, [slug]);
             console.log(rows);
             if (rows && rows[0]) {
-                rows[0].image = typeof rows[0].image === 'string' ? JSON.parse(rows[0].image) : rows[0].image;
+                // Parse image JSON if it exists
+                if (rows[0].image && typeof rows[0].image === 'string') {
+                    try {
+                        rows[0].image = JSON.parse(rows[0].image);
+                    } catch (e) {
+                        logger.warn(`Image is not JSON for blog ${rows[0].id}, keeping as URL string`);
+                    }
+                }
                 rows[0].views = await this.getViews(rows[0].id);
                 logger.success(`Blog found: ${rows[0].title}`);
             }
