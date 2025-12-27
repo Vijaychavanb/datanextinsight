@@ -5,12 +5,8 @@
         <div class="flex flex-col h-full">
             <% if (blog.image) { %>
                 <div class="h-48 overflow-hidden bg-gray-200 relative">
-                    <%
-                        let imageUrl = blog.image;
-                        if (typeof blog.image === 'object' && blog.image !== null) {
-                            imageUrl = blog.image.medium || blog.image.thumb || blog.image.large;
-                        }
-                    %>
+                    <% let imageUrl=blog.image; if (typeof blog.image==='object' && blog.image !==null) {
+                        imageUrl=blog.image.medium || blog.image.thumb || blog.image.large; } %>
                         <img src="<%= imageUrl %>" alt="<%= blog.title %>" loading="lazy" width="400" height="267"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
                         <div class="absolute top-3 left-3">
