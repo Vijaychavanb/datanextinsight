@@ -144,6 +144,12 @@ exports.getSingleBlog = async (req, res) => {
         const blogUrl = `${process.env.APP_URL}/blog/${blog.slug || blog.id}`;
         const jsonLdSchema = generateBlogPostSchema(blog, blogUrl);
 
+        // Extract image URL from JSON object or use as is if string
+        let ogImageUrl = blog.image;
+        if (typeof blog.image === 'object' && blog.image !== null) {
+            ogImageUrl = blog.image.large || blog.image.medium || blog.image.thumb;
+        }
+
         const breadcrumbSchema = generateBreadcrumbSchema([
             { name: 'Home', url: process.env.APP_URL },
             { name: 'Blogs', url: `${process.env.APP_URL}/blogs` },
@@ -158,7 +164,7 @@ exports.getSingleBlog = async (req, res) => {
             author: blog.website || SEO.DEFAULT_AUTHOR,
             canonicalUrl: blogUrl,
             ogType: 'article',
-            ogImage: blog.image || `${process.env.APP_URL}${SEO.DEFAULT_OG_IMAGE}`,
+            ogImage: ogImageUrl || `${process.env.APP_URL}${SEO.DEFAULT_OG_IMAGE}`,
             jsonLdSchema: jsonLdSchema,
             breadcrumbSchema: breadcrumbSchema,
             blog: { ...blog, tags },

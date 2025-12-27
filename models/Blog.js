@@ -49,10 +49,20 @@ class Blog {
             params.push(limit, offset);
 
             const [rows] = await db.query(query, params);
-            const blogsWithExcerpt = rows.map(blog => ({
-                ...blog,
-                excerpt: createExcerpt(blog.description)
-            }));
+            const blogsWithExcerpt = rows.map(blog => {
+                // Parse image JSON if it exists
+                if (blog.image && typeof blog.image === 'string') {
+                    try {
+                        blog.image = JSON.parse(blog.image);
+                    } catch (e) {
+                        logger.warn(`Failed to parse image for blog ${blog.id}`);
+                    }
+                }
+                return {
+                    ...blog,
+                    excerpt: createExcerpt(blog.description)
+                };
+            });
             logger.success(`Retrieved ${rows.length} blogs from database`);
             return blogsWithExcerpt;
         } catch (error) {
@@ -116,7 +126,9 @@ class Blog {
             `;
 
             const [rows] = await db.query(query, [slug]);
+            console.log(rows);
             if (rows && rows[0]) {
+                rows[0].image = typeof rows[0].image === 'string' ? JSON.parse(rows[0].image) : rows[0].image;
                 rows[0].views = await this.getViews(rows[0].id);
                 logger.success(`Blog found: ${rows[0].title}`);
             }
@@ -152,9 +164,14 @@ class Blog {
             const [rows] = await db.query(query, [limit]);
             if (!rows || rows.length === 0) return rows;
 
-            // Fetch tags for all blogs in parallel
+            // Parse images and fetch tags in parallel
             await Promise.all(rows.map(async (blog) => {
                 try {
+                    // Parse image JSON if it exists
+                    if (blog.image && typeof blog.image === 'string') {
+                        blog.image = JSON.parse(blog.image);
+                    }
+                    // Fetch tags
                     const [tagRows] = await db.query(
                         'SELECT GROUP_CONCAT(tags.name SEPARATOR ", ") as tag_names FROM blog_tags LEFT JOIN tags ON blog_tags.tag_id = tags.id WHERE blog_tags.blog_id = ?',
                         [blog.id]
@@ -206,6 +223,11 @@ class Blog {
             if (!rows || rows.length === 0) return rows;
             await Promise.all(rows.map(async (blog) => {
                 try {
+                    // Parse image JSON if it exists
+                    if (blog.image && typeof blog.image === 'string') {
+                        blog.image = JSON.parse(blog.image);
+                    }
+                    // Fetch tags
                     const [tagRows] = await db.query(
                         'SELECT GROUP_CONCAT(tags.name SEPARATOR ", ") as tag_names FROM blog_tags LEFT JOIN tags ON blog_tags.tag_id = tags.id WHERE blog_tags.blog_id = ?',
                         [blog.id]
@@ -258,9 +280,14 @@ class Blog {
             const [rows] = await db.query(query, [categoryId, excludeId, limit]);
             if (!rows || rows.length === 0) return rows;
 
-            // Fetch tags for all blogs in parallel
+            // Parse images and fetch tags in parallel
             await Promise.all(rows.map(async (blog) => {
                 try {
+                    // Parse image JSON if it exists
+                    if (blog.image && typeof blog.image === 'string') {
+                        blog.image = JSON.parse(blog.image);
+                    }
+                    // Fetch tags
                     const [tagRows] = await db.query(
                         'SELECT GROUP_CONCAT(tags.name SEPARATOR ", ") as tag_names FROM blog_tags LEFT JOIN tags ON blog_tags.tag_id = tags.id WHERE blog_tags.blog_id = ?',
                         [blog.id]
@@ -309,11 +336,21 @@ class Blog {
             const searchPattern = `%${searchTerm}%`;
             const [rows] = await db.query(query, [searchPattern, searchPattern, searchPattern, searchPattern, limit]);
 
-            // Add excerpt field to each blog
-            const blogsWithExcerpt = rows.map(blog => ({
-                ...blog,
-                excerpt: createExcerpt(blog.description)
-            }));
+            // Parse images and add excerpt field to each blog
+            const blogsWithExcerpt = rows.map(blog => {
+                // Parse image JSON if it exists
+                if (blog.image && typeof blog.image === 'string') {
+                    try {
+                        blog.image = JSON.parse(blog.image);
+                    } catch (e) {
+                        logger.warn(`Failed to parse image for blog ${blog.id}`);
+                    }
+                }
+                return {
+                    ...blog,
+                    excerpt: createExcerpt(blog.description)
+                };
+            });
 
             logger.success(`Found ${rows.length} blogs matching "${searchTerm}"`);
             return blogsWithExcerpt;

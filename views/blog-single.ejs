@@ -91,8 +91,18 @@
         <article class="bg-white" data-blog-url="<%= blogUrl %>">
             <% if (blog.image) { %>
                 <div class="mb-8">
-                    <img src="<%= blog.image %>" alt="<%= blog.title %>" class="w-full h-auto rounded-lg shadow-lg"
-                        width="800" height="400" loading="lazy" style="max-height: 500px; object-fit: cover;">
+                    <% let imageLarge=blog.image; let imageMedium=blog.image; let imageThumb=blog.image; // Handle JSON
+                        image object with multiple sizes if (typeof blog.image==='object' && blog.image !==null) {
+                        imageLarge=blog.image.large || blog.image.medium || blog.image.thumb;
+                        imageMedium=blog.image.medium || blog.image.thumb || blog.image.large;
+                        imageThumb=blog.image.thumb || blog.image.medium || blog.image.large; } %>
+                        <picture>
+                            <source srcset="<%= imageLarge %>" media="(min-width:1024px)">
+                            <source srcset="<%= imageMedium %>" media="(min-width:640px)">
+                            <img src="<%= imageMedium %>" alt="<%= blog.title %>"
+                                class="w-full h-auto rounded-lg shadow-lg" width="800" height="400" loading="lazy"
+                                style="max-height: 500px; object-fit: cover;">
+                        </picture>
                 </div>
                 <% } %>
                     <header class="mb-3">
@@ -233,9 +243,13 @@
                                                 class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
                                                 <% if (relatedBlog.image) { %>
                                                     <a href="/blog/<%= relatedBlog.slug %>">
-                                                        <img src="<%= relatedBlog.image %>"
-                                                            alt="<%= relatedBlog.title %>"
-                                                            class="w-full h-48 object-cover">
+                                                        <% let relatedImageUrl=relatedBlog.image; if (typeof
+                                                            relatedBlog.image==='object' && relatedBlog.image !==null) {
+                                                            relatedImageUrl=relatedBlog.image.medium ||
+                                                            relatedBlog.image.thumb || relatedBlog.image.large; } %>
+                                                            <img src="<%= relatedImageUrl %>"
+                                                                alt="<%= relatedBlog.title %>"
+                                                                class="w-full h-48 object-cover">
                                                     </a>
                                                     <% } %>
                                                         <div class="p-4">
@@ -295,8 +309,11 @@
                                     <div class="flex items-center gap-[16px]">
                                         <% if (post.image) { %>
                                             <div class="rounded-[6px] w-[78px] h-[79px] overflow-hidden shrink-0">
-                                                <img src="<%= post.image %>" alt="<%= post.title %>"
-                                                    class="h-full object-cover">
+                                                <% let postImageUrl=post.image; if (typeof post.image==='object' &&
+                                                    post.image !==null) { postImageUrl=post.image.thumb ||
+                                                    post.image.medium || post.image.large; } %>
+                                                    <img src="<%= postImageUrl %>" alt="<%= post.title %>"
+                                                        class="h-full object-cover">
                                             </div>
                                             <% } %>
                                                 <div class="min-w-0">
