@@ -247,7 +247,7 @@
                                                             relatedImageUrl=relatedBlog.image.medium ||
                                                             relatedBlog.image.thumb || relatedBlog.image.large; } %>
                                                             <img src="<%= relatedImageUrl %>"
-                                                                alt="<%= relatedBlog.title %>"
+                                                                alt="<%= relatedBlog.title %>" loading="lazy"
                                                                 class="w-full h-48 object-cover">
                                                     </a>
                                                     <% } %>
@@ -312,7 +312,7 @@
                                                     post.image !==null) { postImageUrl=post.image.thumb ||
                                                     post.image.medium || post.image.large; } %>
                                                     <img src="<%= postImageUrl %>" alt="<%= post.title %>"
-                                                        class="h-full object-cover">
+                                                        loading="lazy" class="h-full object-cover">
                                             </div>
                                             <% } %>
                                                 <div class="min-w-0">
