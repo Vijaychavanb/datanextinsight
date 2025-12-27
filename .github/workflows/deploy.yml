@@ -34,9 +34,14 @@ jobs:
             echo "➡️ Install dependencies (Node 16)"
             $NPM_BIN install --omit=dev
 
-            echo "➡️ Run Integration Tests (IT)"
+            # install test tools locally (use versions compatible with Node 16)
+            $NPM_BIN install --no-save mocha@9 chai@4 supertest axios --no-audit --no-fund
+
+            # run integration tests
             $NPM_BIN run it
-            echo "✅ Integration Tests passed"
+
+            # optionally remove installed test packages to shrink disk usage
+            rm -rf node_modules/mocha node_modules/chai node_modules/supertest node_modules/axios
 
             echo "➡️ Run Unit Tests (IT)"
             $NPM_BIN run test
