@@ -1,14 +1,8 @@
 const { expect } = require('chai');
-let sample = require('../config/constants').sampleBlogsIT;
+let { BASE_URL, sample, AUTH_HEADER_VALUE, DELETE_ENDPOINT_TEMPLATE, CREATE_ENDPOINT, } = require('../config/constants');
 const axios = require('axios');
 const dotenv = require('dotenv');
 dotenv.config();
-
-const BASE_URL = process.env.BASE_URL
-const CREATE_ENDPOINT = process.env.INTEGRATION_CREATE_ENDPOINT || '/createBlog';
-const DELETE_ENDPOINT_TEMPLATE = process.env.INTEGRATION_DELETE_ENDPOINT || '/deleteBlog/{id}';
-const AUTH_HEADER_VALUE = process.env.INTEGRATION_AUTH_TOKEN || process.env.INTEGRATION_API_KEY || '';
-sample.image = process.env.INTEGRATION_IMAGE_BASE64 || '';
 
 function buildHeaders() {
     const headers = { 'Content-Type': 'application/json' };
