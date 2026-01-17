@@ -145,31 +145,9 @@
 <body>
     <amp-story standalone title="<%= story.title %>" publisher="DataNext Insights"
         publisher-logo-src="<%= process.env.APP_URL || 'http://localhost:3000' %>/images/logo.png"
-        poster-portrait-src="<%= firstSlideImage %>">
-        <!-- <amp-story-page id="cover">
-            <amp-story-grid-layer template="fill">
-                <amp-img src="<%= firstSlideImage %>" width="720" height="1280" layout="responsive"
-                    alt="<%= story.title %>">
-                </amp-img>
-            </amp-story-grid-layer>
-            <amp-story-grid-layer template="vertical" class="gradient-overlay">
-                <div class="align-bottom">
-                    <% if (story.category) { %>
-                        <p class="category-badge">
-                            <%= story.category %>
-                        </p>
-                        <% } %>
-                            <h1 class="story-title">
-                                <%= story.title %>
-                            </h1>
-                            <% if (story.meta_description) { %>
-                                <p class="story-text">
-                                    <%= story.meta_description %>
-                                </p>
-                                <% } %>
-                </div>
-            </amp-story-grid-layer>
-        </amp-story-page> -->
+        poster-portrait-src="<%= firstSlideImage %>"
+        home-page-url="<%= process.env.APP_URL || 'http://localhost:3000' %>/webstories"
+        publisher-logo-src="<%= process.env.APP_URL || 'http://localhost:3000' %>/images/logo.webp">
         <% if (slides && slides.length> 0) {
             slides.forEach((slide, index) => {
             %>
@@ -235,6 +213,15 @@
                             "title": "Explore More",
                             "url": "<%= process.env.APP_URL || 'http://localhost:3000' %>/webstories",
                             "image": "<%= story.cover_image || story.featured_image %>"
+                        },
+                        {
+                            "type": "cta-link",
+                            "links": [
+                                {
+                                    "text": "Visit DataNext Insights",
+                                    "url": "<%= process.env.APP_URL || 'http://localhost:3000' %>"
+                                }
+                            ]
                         }
                     ]
                 }
@@ -251,7 +238,7 @@
         },
         "headline": "<%= story.title %>",
         "description": "<%= story.excerpt || story.meta_description || '' %>",
-        "image": ["<%= story.slides?.[0]?.image || story.featured_image %>"]
+        "image": ["<%= firstSlideImage || story.featured_image %>"],
         "author": {
             "@type": "Organization",
             "name": "DataNext Insights"
