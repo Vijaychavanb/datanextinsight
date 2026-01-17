@@ -153,7 +153,9 @@
             <amp-story-page id="slide-<%= index + 1 %>" auto-advance-after="3s">
                 <amp-story-grid-layer template="fill">
                     <amp-img src="<%= slide.image %>" width="720" height="1280" layout="responsive"
-                        alt="<%= slide.title || story.title %>">
+                        alt="<%= slide.title || story.title %>" <% if (index===0) { %>
+                        fetchpriority="high" loading="eager"
+                        <% } %>>
                     </amp-img>
                 </amp-story-grid-layer>
                 <amp-story-grid-layer template="vertical" class="gradient-overlay">
