@@ -65,15 +65,15 @@ class WebStory {
                 webstories.published_at,
                 webstories.createdAt,
                 webstories.updatedAt,
-                categories.name as category,
-                categories.slug as category_slug
+                reports.slug as report_slug
             FROM webstories
-            LEFT JOIN categories ON webstories.categoryId = categories.id
+            LEFT JOIN reports ON webstories.reportId = reports.id
             WHERE (webstories.slug = ? OR webstories.id = ?) AND webstories.isActive = 1
             LIMIT 1
         `;
 
         const [rows] = await db.query(query, [slug, slug]);
+        console.log(rows);
         return rows[0];
     }
 

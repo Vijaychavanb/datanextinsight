@@ -11,5 +11,5 @@ build/
 # Local development - Redis
 start-redis.js
 redis-server/
-rss.xml
-sitemap.xml
+public/rss.xml*
+public/sitemap.xml*

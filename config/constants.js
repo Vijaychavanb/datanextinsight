@@ -21,13 +21,14 @@ const CACHE_KEYS = {
   BLOG_SINGLE: 'blog:single',
   CATEGORIES: 'blog:categories:all',
   SEARCH: 'blog:search',
-  WEBSTORY_ALL: 'webstory:all',
-  WEBSTORY_SINGLE: 'webstory:single'
+  WEBSTORY_ALL: 'webstories:list:${page}',
+  WEBSTORY_SINGLE: 'webstory:single:${slug}'
 };
 
 // Pagination limits
 const PAGINATION = {
   BLOGS_PER_PAGE: 12,
+  WEBSTORIES_PER_PAGE: 12,
   FEATURED_BLOGS: 3,
   LATEST_BLOGS: 6,
   RELATED_BLOGS: 3,

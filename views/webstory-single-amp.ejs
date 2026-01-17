@@ -146,7 +146,7 @@
     <amp-story standalone title="<%= story.title %>" publisher="DataNext Insights"
         publisher-logo-src="<%= process.env.APP_URL || 'http://localhost:3000' %>/images/logo.png"
         poster-portrait-src="<%= firstSlideImage %>">
-        <amp-story-page id="cover">
+        <!-- <amp-story-page id="cover">
             <amp-story-grid-layer template="fill">
                 <amp-img src="<%= firstSlideImage %>" width="720" height="1280" layout="responsive"
                     alt="<%= story.title %>">
@@ -169,11 +169,11 @@
                                 <% } %>
                 </div>
             </amp-story-grid-layer>
-        </amp-story-page>
+        </amp-story-page> -->
         <% if (slides && slides.length> 0) {
             slides.forEach((slide, index) => {
             %>
-            <amp-story-page id="slide-<%= index + 1 %>">
+            <amp-story-page id="slide-<%= index + 1 %>" auto-advance-after="3s">
                 <amp-story-grid-layer template="fill">
                     <amp-img src="<%= slide.image %>" width="720" height="1280" layout="responsive"
                         alt="<%= slide.title || story.title %>">
@@ -193,6 +193,10 @@
                                     <% } %>
                     </div>
                 </amp-story-grid-layer>
+                <amp-story-page-attachment layout="nodisplay"
+                    href="https://datanextresearch.com/report/<%- story.report_slug %>?action=Download+Sample"
+                    data-cta-text="Explore Now">
+                </amp-story-page-attachment>
             </amp-story-page>
             <% }); } %>
                 <amp-story-page id="end-page">
@@ -204,10 +208,11 @@
                     <amp-story-grid-layer template="vertical">
                         <div class="align-center">
                             <h2 class="story-title">Thanks for Reading!</h2>
-                            <p class="story-text">Discover more stories on DataNext Insights Blogs</p>
+                            <br>
+                            <p class="story-text">Discover more stories on DataNext Insights Blogs.</p>
                         </div>
                     </amp-story-grid-layer>
-                    <amp-story-page-attachment layout="nodisplay" href="/webstories" data-cta-text="View More Stories">
+                    <amp-story-page-attachment layout="nodisplay" href="/webstories" data-cta-text="View More articles">
                     </amp-story-page-attachment>
                 </amp-story-page>
                 <amp-story-bookend layout="nodisplay">
@@ -239,28 +244,30 @@
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "Article",
+        "@type": "NewsArticle",
         "mainEntityOfPage": {
             "@type": "WebPage",
             "@id": "<%= process.env.APP_URL || 'http://localhost:3000' %>/webstory/<%= story.slug %>"
         },
         "headline": "<%= story.title %>",
         "description": "<%= story.excerpt || story.meta_description || '' %>",
-        "image": "<%= story.cover_image || story.featured_image %>",
+        "image": ["<%= story.slides?.[0]?.image || story.featured_image %>"]
         "author": {
-            "@type": "Person",
-            "name": "<%= story.author || 'DataNext' %>"
+            "@type": "Organization",
+            "name": "DataNext Insights"
         },
         "publisher": {
             "@type": "Organization",
-            "name": "DataNext Insights Blogs",
+            "name": "DataNext Insights",
             "logo": {
                 "@type": "ImageObject",
-                "url": "<%= process.env.APP_URL || 'http://localhost:3000' %>/images/logo.png"
+                "url": "<%= process.env.APP_URL || 'http://localhost:3000' %>/images/logo.webp",
+                "width": 96,
+                "height": 96
             }
         },
-        "datePublished": "<%= story.created_at %>",
-        "dateModified": "<%= story.updated_at || story.created_at %>"
+        "datePublished": "<%= story.isoCreatedAt %>",
+        "dateModified": "<%= story.isoUpdatedAt %>"
     }
     </script>
 </body>
