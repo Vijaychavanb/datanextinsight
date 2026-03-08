@@ -31,7 +31,7 @@
     <meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'DataNext Insights Blogs' %>">
     <meta property="og:description"
         content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
-    <meta property="og:image" content="<%= ogImage || 'https://datanextinsights.com/images/default-og.jpg' %>">
+    <meta property="og:image" content="<%= ogImage ? ogImage : 'https://datanextinsights.com/images/default-og.jpg' %>">
     <meta property="og:url" content="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : '' %>">
     <meta property="og:type" content="<%= typeof ogType !== 'undefined' ? ogType : 'website' %>">
     <meta property="og:site_name" content="DataNext Insights">
