@@ -168,6 +168,7 @@ exports.getSingleBlog = async (req, res) => {
             jsonLdSchema: jsonLdSchema,
             breadcrumbSchema: breadcrumbSchema,
             blog: { ...blog, tags },
+            views: blog.views || 0,
             blogUrl,
             relatedBlogs,
             categories
