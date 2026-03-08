@@ -1,4 +1,3 @@
-// Debounce utility function to prevent excessive API calls
 function debounce(fn, delay = 300) {
     let timeoutId;
     return function (...args) {
@@ -6,8 +5,6 @@ function debounce(fn, delay = 300) {
         timeoutId = setTimeout(() => fn(...args), delay);
     };
 }
-
-// Utility function to safely schedule idle tasks
 function scheduleIdleTask(callback) {
     if ('requestIdleCallback' in window) {
         requestIdleCallback(callback);
@@ -15,8 +12,6 @@ function scheduleIdleTask(callback) {
         setTimeout(callback, 0);
     }
 }
-
-// Initialize critical navigation and search functionality
 function initializeNavigation() {
     const navToggle = document.getElementById('navToggle');
     const mobileMenu = document.getElementById('mobileMenu');
@@ -33,28 +28,21 @@ function initializeNavigation() {
         });
     }
 }
-
-// Initialize search functionality
 function initializeSearch() {
     const searchInput = document.getElementById('searchInput');
     const searchResults = document.getElementById('searchResults');
     const searchForm = document.getElementById('searchForm');
-
     if (searchInput) {
-        // Create debounced search function
         const performSearch = debounce(async function (query) {
             if (query.length < 2) {
                 searchResults.classList.add('hidden');
                 return;
             }
-
             searchResults.innerHTML = '<div class="p-4 text-center text-gray-500 text-sm">Searching...</div>';
             searchResults.classList.remove('hidden');
-
             try {
                 const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
                 const results = await response.json();
-
                 if (results.length === 0) {
                     searchResults.innerHTML = '<div class="p-3 text-center text-gray-500 text-sm">No results found</div>';
                 } else {
@@ -74,7 +62,6 @@ function initializeSearch() {
                     });
                     searchResults.innerHTML = html;
                 }
-
                 requestAnimationFrame(() => {
                     const rect = searchResults.getBoundingClientRect();
                     if (rect.right > window.innerWidth - 10) {
@@ -90,24 +77,20 @@ function initializeSearch() {
                 searchResults.innerHTML = '<div class="p-4 text-center text-red-500 text-sm">Error loading results</div>';
             }
         }, 300);
-
         searchInput.addEventListener('focus', function () {
             if (this.value.length > 0) {
                 searchResults.classList.remove('hidden');
             }
         });
-
         searchInput.addEventListener('input', function () {
             const query = this.value.trim();
             performSearch(query);
         });
-
         document.addEventListener('click', function (e) {
             if (!e.target.closest('.search-container')) {
                 searchResults.classList.add('hidden');
             }
         });
-
         searchForm.addEventListener('submit', function (e) {
             e.preventDefault();
             const query = searchInput.value.trim();
@@ -117,8 +100,6 @@ function initializeSearch() {
         });
     }
 }
-
-// Initialize smooth scrolling anchors
 function initializeSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
@@ -133,8 +114,6 @@ function initializeSmoothScroll() {
         });
     });
 }
-
-// Initialize lazy loading for images
 function initializeLazyLoading() {
     if ('IntersectionObserver' in window) {
         const imageObserver = new IntersectionObserver((entries, observer) => {
@@ -154,8 +133,6 @@ function initializeLazyLoading() {
         });
     }
 }
-
-// Initialize reading progress bar
 function initializeProgressBar() {
     if (document.querySelector('.prose')) {
         const progressBar = document.createElement('div');
@@ -169,8 +146,6 @@ function initializeProgressBar() {
         }, { passive: true });
     }
 }
-
-// Initialize code copy buttons
 function initializeCodeBlocks() {
     document.querySelectorAll('pre code').forEach(block => {
         const button = document.createElement('button');
@@ -189,8 +164,6 @@ function initializeCodeBlocks() {
         });
     });
 }
-
-// Initialize view toggle (grid/list)
 function initializeViewToggle() {
     const gridViewBtn = document.getElementById('gridViewBtn');
     const listViewBtn = document.getElementById('listViewBtn');
@@ -220,8 +193,6 @@ function initializeViewToggle() {
         listViewBtn.addEventListener('click', () => setView('list'));
     }
 }
-
-// Initialize blog link copy button
 function initializeBlogLinkCopy() {
     const copyBtn = document.getElementById('copyBlogLinkBtn');
     if (copyBtn) {
@@ -246,8 +217,6 @@ function initializeBlogLinkCopy() {
         });
     }
 }
-
-// Initialize scroll-to-top button
 function initializeScrollToTop() {
     const scrollTop = document.getElementById('scrollTop');
     if (scrollTop) {
@@ -259,15 +228,11 @@ function initializeScrollToTop() {
         });
     }
 }
-
-// Initialize critical functionality on DOMContentLoaded
 document.addEventListener('DOMContentLoaded', function () {
     initializeNavigation();
     initializeSearch();
     initializeSmoothScroll();
     initializeLazyLoading();
-
-    // Defer non-critical functionality to idle time
     scheduleIdleTask(() => {
         initializeProgressBar();
         initializeCodeBlocks();
