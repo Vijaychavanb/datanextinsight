@@ -17,41 +17,8 @@
     <meta name="distribution" content="global">
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-    <link rel="dns-prefetch" href="https://images.unsplash.com">
-    <title>
-        <%= typeof title !=='undefined' ? title : 'DataNext Insights Blogs' %>
-    </title>
-    <meta name="description"
-        content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
-    <meta name="keywords" content="<%= typeof keywords !== 'undefined' ? keywords : 'blog, articles, technology' %>">
-    <meta name="author" content="<%= typeof author !== 'undefined' ? author : 'DataNext' %>">
-    <link rel="canonical"
-        href="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : 'https://datanextinsights.com' %>">
-    <link rel="alternate" type="application/rss+xml" title="DataNext Insights RSS Feed" href="/rss.xml">
-    <meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'DataNext Insights Blogs' %>">
-    <meta property="og:description"
-        content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
-    <meta property="og:image"
-        content="<%= typeof ogImage !== 'undefined' ? ogImage : 'https://datanextinsights.com/images/default-og.jpg' %>">
-    <meta property="og:url"
-        content="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : 'https://datanextinsights.com' %>">
-    <meta property="og:type" content="<%= typeof ogType !== 'undefined' ? ogType : 'website' %>">
-    <meta property="og:site_name" content="DataNext Insights">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<%= typeof title !== 'undefined' ? title : 'DataNext Insights Blogs' %>">
-    <meta name="twitter:description"
-        content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
-    <meta name="twitter:image" content="<%= typeof ogImage !== 'undefined' ? ogImage : '/images/default-og.jpg' %>">
-    <meta name="twitter:creator" content="@datanext">
-    <link rel="icon" type="image/png" href="/images/favicon.png">
-    <link rel="apple-touch-icon" href="/images/favicon.png">
-    <link rel="preload"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" as="style">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-
     <% if (process.env.NODE_ENV==='production' ) { %>
+        <link rel="preload" href="/css/style.css" as="style">
         <link rel="stylesheet" href="/css/style.css">
         <% } else { %>
             <script src="https://cdn.tailwindcss.com"></script>
@@ -71,6 +38,45 @@
                 }
             </script>
             <% } %>
+                <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+                <link rel="dns-prefetch" href="https://images.unsplash.com">
+                <title>
+                    <%= typeof title !=='undefined' ? title : 'DataNext Insights Blogs' %>
+                </title>
+                <meta name="description"
+                    content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
+                <meta name="keywords"
+                    content="<%= typeof keywords !== 'undefined' ? keywords : 'blog, articles, technology' %>">
+                <meta name="author" content="<%= typeof author !== 'undefined' ? author : 'DataNext' %>">
+                <link rel="canonical"
+                    href="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : 'https://datanextinsights.com' %>">
+                <link rel="alternate" type="application/rss+xml" title="DataNext Insights RSS Feed" href="/rss.xml">
+                <meta property="og:title"
+                    content="<%= typeof title !== 'undefined' ? title : 'DataNext Insights Blogs' %>">
+                <meta property="og:description"
+                    content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
+                <meta property="og:image"
+                    content="<%= typeof ogImage !== 'undefined' ? ogImage : 'https://datanextinsights.com/images/logo.webp' %>">
+                <meta property="og:url"
+                    content="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : 'https://datanextinsights.com' %>">
+                <meta property="og:type" content="<%= typeof ogType !== 'undefined' ? ogType : 'website' %>">
+                <meta property="og:site_name" content="DataNext Insights">
+                <meta name="twitter:card" content="summary_large_image">
+                <meta name="twitter:title"
+                    content="<%= typeof title !== 'undefined' ? title : 'DataNext Insights Blogs' %>">
+                <meta name="twitter:description"
+                    content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
+                <meta name="twitter:image"
+                    content="<%= typeof ogImage !== 'undefined' ? ogImage : 'https://datanextinsights.com/images/logo.webp' %>">
+                <meta name="twitter:creator" content="@datanext">
+                <link rel="icon" type="image/png" href="/images/favicon.png">
+                <link rel="apple-touch-icon" href="/images/favicon.png">
+                <link rel="preload"
+                    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+                    as="style">
+                <link
+                    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+                    rel="stylesheet">
                 <% if (typeof additionalHead !=='undefined' ) { %>
                     <%- additionalHead %>
                         <% } %>
