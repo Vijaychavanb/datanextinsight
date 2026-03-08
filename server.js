@@ -15,8 +15,9 @@ const { ALLOWED_ORIGINS } = require('./config/constants');
 console.log('Server starting soon and works...');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
-app.set('trust proxy', true);
+app.set('trust proxy', 1);
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
@@ -39,20 +40,6 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use((req, res, next) => {
-    const origin = req.headers.origin;
-    if (ALLOWED_ORIGINS.includes(origin)) {
-        res.setHeader('Access-Control-Allow-Origin', origin);
-    }
-    next();
-});
-
-app.use(express.static('public', {
-    setHeaders: (res, path, stat) => {
-        res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    }
-}));
-
 app.use(compression({
     level: 6,
     threshold: 1024,
@@ -64,23 +51,9 @@ app.use(compression({
     }
 }));
 
-app.use((req, res, next) => {
-    if (req.path.match(/\.(css|js|jpg|jpeg|png|gif|svg|woff|woff2|ttf|eot)$/i)) {
-        res.set({
-            'Cache-Control': 'public, max-age=31536000, immutable',
-            'ETag': true
-        });
-    }
-    else if (req.path.endsWith('.html') || req.path === '/') {
-        res.set('Cache-Control', 'public, max-age=3600, must-revalidate');
-    }
-    else {
-        res.set('Cache-Control', 'no-cache, no-store, must-revalidate, private');
-    }
-    next();
-});
-
-app.use(morgan('dev'));
+if (process.env.NODE_ENV !== 'production') {
+    app.use(morgan('dev'));
+}
 let sessionMiddleware;
 
 async function initializeSession() {
@@ -93,7 +66,7 @@ async function initializeSession() {
             cookie: {
                 secure: process.env.NODE_ENV === 'production',
                 httpOnly: true,
-                maxAge: 24 * 60 * 60 * 1000
+                maxAge: 86400000
             }
         });
         console.log('✅ Redis session store configured');
@@ -106,17 +79,19 @@ async function initializeSession() {
             cookie: {
                 secure: process.env.NODE_ENV === 'production',
                 httpOnly: true,
-                maxAge: 24 * 60 * 60 * 1000
+                maxAge: 86400000
             }
         });
     }
     app.use(sessionMiddleware);
 }
 
-setTimeout(initializeSession, 100);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+    maxAge: '30d',
+    etag: true
+}));
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(expressLayouts);
@@ -150,6 +125,11 @@ app.use((err, req, res, next) => {
 module.exports = app;
 
 if (require.main === module) {
+    startServer();
+}
+
+async function startServer() {
+    await initializeSession();
     app.listen(PORT, '0.0.0.0', async () => {
         console.log(`🚀 Server running on http://localhost:${PORT}`);
         console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
