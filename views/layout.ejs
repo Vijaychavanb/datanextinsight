@@ -26,13 +26,15 @@
         content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
     <meta name="keywords" content="<%= typeof keywords !== 'undefined' ? keywords : 'blog, articles, technology' %>">
     <meta name="author" content="<%= typeof author !== 'undefined' ? author : 'DataNext' %>">
-    <link rel="canonical" href="<%= canonicalUrl || 'https://datanextinsights.com' %>">
+    <link rel="canonical"
+        href="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : 'https://datanextinsights.com' %>">
     <link rel="alternate" type="application/rss+xml" title="DataNext Insights RSS Feed" href="/rss.xml">
     <meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'DataNext Insights Blogs' %>">
     <meta property="og:description"
         content="<%= typeof description !== 'undefined' ? description : 'Your go-to source for quality blog content' %>">
     <meta property="og:image" content="<%= ogImage ? ogImage : 'https://datanextinsights.com/images/default-og.jpg' %>">
-    <meta property="og:url" content="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : '' %>">
+    <meta property="og:url"
+        content="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : 'https://datanextinsights.com' %>">
     <meta property="og:type" content="<%= typeof ogType !== 'undefined' ? ogType : 'website' %>">
     <meta property="og:site_name" content="DataNext Insights">
     <meta name="twitter:card" content="summary_large_image">
