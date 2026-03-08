@@ -87,17 +87,28 @@
         <article class="bg-white" data-blog-url="<%= blogUrl %>">
             <% if (blog.image) { %>
                 <div class="mb-8">
+
                     <% let imageLarge=blog.image; let imageMedium=blog.image; let imageThumb=blog.image; if (typeof
                         blog.image==='object' && blog.image !==null) { imageLarge=blog.image.large || blog.image.medium
                         || blog.image.thumb; imageMedium=blog.image.medium || blog.image.thumb || blog.image.large;
                         imageThumb=blog.image.thumb || blog.image.medium || blog.image.large; } %>
+
                         <picture>
-                            <source srcset="<%= imageLarge %>" media="(min-width:1024px)">
-                            <source srcset="<%= imageMedium %>" media="(min-width:640px)">
-                            <img src="<%= imageMedium %>" alt="<%= blog.title %>"
-                                class="w-full h-auto rounded-lg shadow-lg" width="800" height="400" fetchpriority="high"
-                                style="max-height: 500px; object-fit: cover;">
+
+                            <source srcset="<%= imageLarge %> 1200w, <%= imageMedium %> 800w"
+                                media="(min-width:1024px)">
+
+                            <source srcset="<%= imageMedium %> 800w, <%= imageThumb %> 400w" media="(min-width:640px)">
+
+                            <img src="<%= imageMedium %>" srcset="<%= imageThumb %> 400w,
+        <%= imageMedium %> 800w,
+        <%= imageLarge %> 1200w" sizes="(max-width:640px) 100vw, (max-width:1024px) 800px, 1200px"
+                                alt="<%= blog.title %>"
+                                class="w-full h-auto max-h-[500px] object-cover rounded-lg shadow-lg" width="800"
+                                height="400" fetchpriority="high">
+
                         </picture>
+
                 </div>
                 <% } %>
                     <header class="mb-3">
