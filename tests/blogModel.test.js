@@ -36,7 +36,7 @@ describe('Blog Model', () => {
     });
 
     it('search returns blogs matching term', async () => {
-        const results = await Blog.search('AI', 2);
+        const results = await Blog.search('AI', null, 2);
         expect(Array.isArray(results)).to.equal(true);
     });
 
