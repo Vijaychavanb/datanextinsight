@@ -189,7 +189,7 @@ exports.searchBlogs = async (req, res) => {
             return res.redirect('/blogs');
         }
 
-        const blogs = await Blog.search(searchTerm, RESPONSE_LIMITS.MAX_SEARCH_RESULTS);
+        const blogs = await Blog.search(searchTerm, null, RESPONSE_LIMITS.MAX_SEARCH_RESULTS);
 
         const categories = await cache.remember(CACHE_KEYS.CATEGORIES, CACHE_TTL.CATEGORIES, async () => {
             return await Category.getAll();
@@ -221,16 +221,22 @@ exports.realtimeSearch = async (req, res) => {
             return res.json([]);
         }
 
-        const blogs = await Blog.search(searchTerm, RESPONSE_LIMITS.MAX_REALTIME_RESULTS);
+        // Cache search results for 5 seconds to prevent duplicate requests
+        const searchCacheKey = `search:realtime:${searchTerm.toLowerCase()}`;
+        const cachedResults = await cache.get(searchCacheKey);
 
-        const results = blogs.map(blog => ({
-            id: blog.id,
-            title: blog.title,
-            slug: blog.slug,
-            category: blog.category,
-            image: blog.image
-        }));
-        res.json(results);
+        if (cachedResults) {
+            logger.info(`Returning cached search results for "${searchTerm}"`);
+            return res.json(JSON.parse(cachedResults));
+        }
+
+        const searchFields = ['id', 'title', 'slug', 'category', 'image'];
+        const blogs = await Blog.search(searchTerm, searchFields, RESPONSE_LIMITS.MAX_REALTIME_RESULTS);
+
+        // Cache results for 5 seconds to deduplicate rapid requests
+        await cache.put(searchCacheKey, JSON.stringify(blogs), 5);
+
+        res.json(blogs);
     } catch (error) {
         logger.error(`realtimeSearch error: ${error.message}`);
         res.json([]);

@@ -1,3 +1,12 @@
+// Debounce utility function to prevent excessive API calls
+function debounce(fn, delay = 300) {
+    let timeoutId;
+    return function (...args) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => fn(...args), delay);
+    };
+}
+
 // Utility function to safely schedule idle tasks
 function scheduleIdleTask(callback) {
     if ('requestIdleCallback' in window) {
@@ -30,66 +39,75 @@ function initializeSearch() {
     const searchInput = document.getElementById('searchInput');
     const searchResults = document.getElementById('searchResults');
     const searchForm = document.getElementById('searchForm');
-    let searchTimeout;
+
     if (searchInput) {
+        // Create debounced search function
+        const performSearch = debounce(async function (query) {
+            if (query.length < 2) {
+                searchResults.classList.add('hidden');
+                return;
+            }
+
+            searchResults.innerHTML = '<div class="p-4 text-center text-gray-500 text-sm">Searching...</div>';
+            searchResults.classList.remove('hidden');
+
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const results = await response.json();
+
+                if (results.length === 0) {
+                    searchResults.innerHTML = '<div class="p-3 text-center text-gray-500 text-sm">No results found</div>';
+                } else {
+                    let html = '';
+                    results.forEach(blog => {
+                        html += `
+                            <a href="/blog/${blog.slug}" class="block px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition no-underline">
+                                <div class="flex items-start gap-3 overflow-hidden">
+                                    ${blog.image ? `<img src="${blog.image.thumb}" alt="${blog.title}" class="w-14 h-14 rounded object-cover flex-shrink-0">` : '<div class="w-14 h-14 rounded bg-gray-200 flex-shrink-0"></div>'}
+                                    <div class="flex-1 min-w-0 overflow-hidden">
+                                        <h4 class="text-sm font-semibold text-gray-900 line-clamp-2 break-words">${blog.title}</h4>
+                                        ${blog.category ? `<p class="text-xs text-blue-600 font-medium truncate mt-1">${blog.category}</p>` : ''}
+                                    </div>
+                                </div>
+                            </a>
+                        `;
+                    });
+                    searchResults.innerHTML = html;
+                }
+
+                requestAnimationFrame(() => {
+                    const rect = searchResults.getBoundingClientRect();
+                    if (rect.right > window.innerWidth - 10) {
+                        searchResults.style.right = '0';
+                        searchResults.style.left = 'auto';
+                    } else {
+                        searchResults.style.left = 'auto';
+                        searchResults.style.right = '0';
+                    }
+                });
+            } catch (error) {
+                console.error('Search error:', error);
+                searchResults.innerHTML = '<div class="p-4 text-center text-red-500 text-sm">Error loading results</div>';
+            }
+        }, 300);
+
         searchInput.addEventListener('focus', function () {
             if (this.value.length > 0) {
                 searchResults.classList.remove('hidden');
             }
         });
+
         searchInput.addEventListener('input', function () {
             const query = this.value.trim();
-            if (query.length < 2) {
-                searchResults.classList.add('hidden');
-                return;
-            }
-            clearTimeout(searchTimeout);
-            searchResults.innerHTML = '<div class="p-4 text-center text-gray-500 text-sm">Searching...</div>';
-            searchResults.classList.remove('hidden');
-            searchTimeout = setTimeout(async () => {
-                try {
-                    const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-                    const results = await response.json();
-                    if (results.length === 0) {
-                        searchResults.innerHTML = '<div class="p-3 text-center text-gray-500 text-sm">No results found</div>';
-                    } else {
-                        let html = '';
-                        results.forEach(blog => {
-                            html += `
-                                <a href="/blog/${blog.slug}" class="block px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition no-underline">
-                                    <div class="flex items-start gap-3 overflow-hidden">
-                                        ${blog.image ? `<img src="${blog.image}" alt="${blog.title}" class="w-14 h-14 rounded object-cover flex-shrink-0">` : '<div class="w-14 h-14 rounded bg-gray-200 flex-shrink-0"></div>'}
-                                        <div class="flex-1 min-w-0 overflow-hidden">
-                                            <h4 class="text-sm font-semibold text-gray-900 line-clamp-2 break-words">${blog.title}</h4>
-                                            ${blog.category ? `<p class="text-xs text-blue-600 font-medium truncate mt-1">${blog.category}</p>` : ''}
-                                        </div>
-                                    </div>
-                                </a>
-                            `;
-                        });
-                        searchResults.innerHTML = html;
-                    }
-                    requestAnimationFrame(() => {
-                        const rect = searchResults.getBoundingClientRect();
-                        if (rect.right > window.innerWidth - 10) {
-                            searchResults.style.right = '0';
-                            searchResults.style.left = 'auto';
-                        } else {
-                            searchResults.style.left = 'auto';
-                            searchResults.style.right = '0';
-                        }
-                    });
-                } catch (error) {
-                    console.error('Search error:', error);
-                    searchResults.innerHTML = '<div class="p-4 text-center text-red-500 text-sm">Error loading results</div>';
-                }
-            }, 300);
+            performSearch(query);
         });
+
         document.addEventListener('click', function (e) {
             if (!e.target.closest('.search-container')) {
                 searchResults.classList.add('hidden');
             }
         });
+
         searchForm.addEventListener('submit', function (e) {
             e.preventDefault();
             const query = searchInput.value.trim();

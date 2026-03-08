@@ -7,7 +7,7 @@
                 <div class="h-48 overflow-hidden bg-gray-200 relative">
                     <% let imageUrl=blog.image; if (typeof blog.image==='object' && blog.image !==null) {
                         imageUrl=blog.image.medium || blog.image.thumb || blog.image.large; } %>
-                        <img src="<%= imageUrl %>" alt="<%= blog.title %>" loading="lazy" width="400" height="267"
+                        <img src="<%= imageUrl %>" alt="<%= blog.title %>" fetchpriority="high" width="400" height="267"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
                         <div class="absolute top-3 left-3">
                             <span class="bg-[#0066cc] text-white px-3 py-1 rounded-full text-xs font-semibold">

@@ -183,7 +183,7 @@
                                 html += `
                                 <a href="/blog/${blog.slug}" class="block px-4 py-3 border-b border-gray-200 hover:bg-blue-50 transition no-underline">
                                     <div class="flex items-start gap-3 overflow-hidden">
-                                        ${blog.image ? `<img src="${blog.image}" alt="${blog.title}" class="w-12 h-12 rounded object-cover flex-shrink-0">` : '<div class="w-12 h-12 rounded bg-gray-200 flex-shrink-0"></div>'}
+                                        ${blog.image ? `<img src="${blog.image.thumb}" alt="${blog.title}" class="w-12 h-12 rounded object-cover flex-shrink-0">` : '<div class="w-12 h-12 rounded bg-gray-200 flex-shrink-0"></div>'}
                                         <div class="flex-1 min-w-0 overflow-hidden">
                                             <h4 class="text-sm font-semibold text-gray-900 line-clamp-2 break-words">${blog.title}</h4>
                                             ${blog.category ? `<p class="text-xs text-blue-600 font-medium truncate mt-1">${blog.category}</p>` : ''}

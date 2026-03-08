@@ -13,3 +13,4 @@ start-redis.js
 redis-server/
 public/rss.xml*
 public/sitemap.xml*
+sitemap.xml

@@ -320,31 +320,97 @@ class Blog {
     }
 
     // Search blogs
-    static async search(searchTerm, limit = 10) {
+    static async search(searchTerm, searchFields = null, limit = 10) {
         try {
-            const query = `
+            if (searchFields === null) {
+                const query = `
+                    SELECT DISTINCT
+                        blogs.*,
+                        categories.name as category,
+                        categories.slug as category_slug,
+                        GROUP_CONCAT(tags.name SEPARATOR ', ') as tag_names
+                    FROM blogs
+                    LEFT JOIN categories ON blogs.categoryId = categories.id
+                    LEFT JOIN blog_tags ON blogs.id = blog_tags.blog_id
+                    LEFT JOIN tags ON blog_tags.tag_id = tags.id
+                    WHERE blogs.isActive = 1
+                    AND (blogs.title LIKE ? OR blogs.description LIKE ? OR blogs.meta_description LIKE ? OR tags.name LIKE ?)
+                    GROUP BY blogs.id
+                    ORDER BY blogs.createdAt DESC
+                    LIMIT ?
+                `;
+
+                const searchPattern = `%${searchTerm}%`;
+                const [rows] = await db.query(query, [searchPattern, searchPattern, searchPattern, searchPattern, limit]);
+
+                const blogsWithExcerpt = rows.map(blog => {
+                    if (blog.image && typeof blog.image === 'string') {
+                        try {
+                            blog.image = JSON.parse(blog.image);
+                        } catch (e) {
+                            logger.warn(`Failed to parse image for blog ${blog.id}`);
+                        }
+                    }
+                    return {
+                        ...blog,
+                        excerpt: createExcerpt(blog.description)
+                    };
+                });
+
+                logger.success(`Found ${rows.length} blogs matching "${searchTerm}"`);
+                return blogsWithExcerpt;
+            }
+
+            // Build SELECT clause based on requested fields
+            const selectClauses = [];
+            let needsCategory = false;
+
+            searchFields.forEach(field => {
+                if (field === 'id') selectClauses.push('blogs.id');
+                else if (field === 'title') selectClauses.push('blogs.title');
+                else if (field === 'slug') selectClauses.push('blogs.slug');
+                else if (field === 'image') selectClauses.push('blogs.image');
+                else if (field === 'category') {
+                    selectClauses.push('categories.name as category');
+                    needsCategory = true;
+                }
+                else if (field === 'description') selectClauses.push('blogs.description');
+                else if (field === 'featured') selectClauses.push('blogs.featured');
+                else if (field === 'createdAt') selectClauses.push('blogs.createdAt');
+                else if (field === 'views') selectClauses.push('blogs.views');
+                else if (field === 'categoryId') selectClauses.push('blogs.categoryId');
+            });
+
+            // Ensure id is always selected (needed for uniqueness)
+            if (!selectClauses.some(c => c.includes('blogs.id'))) {
+                selectClauses.unshift('blogs.id');
+            }
+
+            const selectClause = selectClauses.join(', ');
+
+            let query = `
                 SELECT DISTINCT
-                    blogs.*,
-                    categories.name as category,
-                    categories.slug as category_slug,
-                    GROUP_CONCAT(tags.name SEPARATOR ', ') as tag_names
+                    ${selectClause}
                 FROM blogs
-                LEFT JOIN categories ON blogs.categoryId = categories.id
-                LEFT JOIN blog_tags ON blogs.id = blog_tags.blog_id
-                LEFT JOIN tags ON blog_tags.tag_id = tags.id
+            `;
+
+            if (needsCategory) {
+                query += `LEFT JOIN categories ON blogs.categoryId = categories.id\n`;
+            }
+
+            query += `
                 WHERE blogs.isActive = 1
-                AND (blogs.title LIKE ? OR blogs.description LIKE ? OR blogs.meta_description LIKE ? OR tags.name LIKE ?)
+                AND (blogs.title LIKE ? OR blogs.description LIKE ? OR blogs.meta_description LIKE ?)
                 GROUP BY blogs.id
                 ORDER BY blogs.createdAt DESC
                 LIMIT ?
             `;
 
             const searchPattern = `%${searchTerm}%`;
-            const [rows] = await db.query(query, [searchPattern, searchPattern, searchPattern, searchPattern, limit]);
+            const [rows] = await db.query(query, [searchPattern, searchPattern, searchPattern, limit]);
 
-            // Parse images and add excerpt field to each blog
-            const blogsWithExcerpt = rows.map(blog => {
-                // Parse image JSON if it exists
+            // Parse images if present
+            const processedRows = rows.map(blog => {
                 if (blog.image && typeof blog.image === 'string') {
                     try {
                         blog.image = JSON.parse(blog.image);
@@ -352,14 +418,11 @@ class Blog {
                         logger.warn(`Failed to parse image for blog ${blog.id}`);
                     }
                 }
-                return {
-                    ...blog,
-                    excerpt: createExcerpt(blog.description)
-                };
+                return blog;
             });
 
             logger.success(`Found ${rows.length} blogs matching "${searchTerm}"`);
-            return blogsWithExcerpt;
+            return processedRows;
         } catch (error) {
             logger.error(`search error: ${error.message}`);
             throw error;
