@@ -55,7 +55,6 @@ class Blog {
                     try {
                         blog.image = JSON.parse(blog.image);
                     } catch (e) {
-                        logger.warn(`Failed to parse image for blog ${blog.id}`);
                     }
                 }
                 return {
@@ -172,21 +171,15 @@ class Blog {
 
             // Parse images and fetch tags in parallel
             await Promise.all(rows.map(async (blog) => {
-                try {
-                    // Parse image JSON if it exists
-                    if (blog.image && typeof blog.image === 'string') {
-                        blog.image = JSON.parse(blog.image);
-                    }
-                    // Fetch tags
-                    const [tagRows] = await db.query(
-                        'SELECT GROUP_CONCAT(tags.name SEPARATOR ", ") as tag_names FROM blog_tags LEFT JOIN tags ON blog_tags.tag_id = tags.id WHERE blog_tags.blog_id = ?',
-                        [blog.id]
-                    );
-                    blog.tag_names = (tagRows && tagRows[0]) ? tagRows[0].tag_names : '';
-                } catch (e) {
-                    logger.warn(`Failed to fetch tags for blog ${blog.id}`);
-                    blog.tag_names = '';
+                if (blog.image && typeof blog.image === 'string') {
+                    blog.image = JSON.parse(blog.image);
                 }
+                // Fetch tags
+                const [tagRows] = await db.query(
+                    'SELECT GROUP_CONCAT(tags.name SEPARATOR ", ") as tag_names FROM blog_tags LEFT JOIN tags ON blog_tags.tag_id = tags.id WHERE blog_tags.blog_id = ?',
+                    [blog.id]
+                );
+                blog.tag_names = (tagRows && tagRows[0]) ? tagRows[0].tag_names : '';
             }));
 
             // Add excerpt field to each blog
