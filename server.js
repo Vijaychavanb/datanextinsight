@@ -11,6 +11,7 @@ require('dotenv').config();
 const { redisClient, isRedisConnected } = require('./config/redis');
 const { generateSitemap, generateRobotsTxt, generateRSSFeed, generateSitemapIndex } = require('./utils/sitemap');
 const { ALLOWED_ORIGINS } = require('./config/constants');
+const { CACHE_TTL, CACHE_KEYS, PAGINATION } = require('./config/constants');
 
 console.log('Server starting soon and works...');
 
@@ -148,7 +149,6 @@ async function startServer() {
             const Blog = require('./models/Blog');
             const Category = require('./models/Category');
             const cache = require('./utils/cache');
-            const { CACHE_TTL, CACHE_KEYS, PAGINATION } = require('./config/constants');
 
             await cache.remember(CACHE_KEYS.HOME, CACHE_TTL.HOMEPAGE, async () => {
                 const featuredBlogs = await Blog.getFeatured(PAGINATION.FEATURED_BLOGS);

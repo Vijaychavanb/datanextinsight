@@ -247,9 +247,9 @@ async function generateSitemapIndex() {
 
         const blogs = await Blog.getAll(1, 10000, null);
         const categories = await Category.getAll();
-
+        const webstories = await Webstory.getAll();
         // If less than 45,000 URLs, no need for index
-        const totalEstimated = blogs.length + categories.length + 10; // 10 for static pages
+        const totalEstimated = blogs.length + categories.length + webstories.length; // 10 for static pages
         if (totalEstimated < 45000) {
             console.log('📊 URL count under 45k threshold, using single sitemap');
             return false;
