@@ -2,6 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
+const Webstory = require('../models/Webstory');
 
 const BASE_URL = process.env.APP_URL || 'https://datanextinsights.com';
 const SITEMAP_PATH = path.join(__dirname, '../public/sitemap.xml');
@@ -19,6 +20,7 @@ async function generateSitemap() {
 
         // Get all categories
         const categories = await Category.getAll();
+        const webstories = await Webstory.getAll();
 
         // Start building XML
         let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -76,6 +78,18 @@ async function generateSitemap() {
                 xml += '  </url>\n';
             });
         }
+        // add web stories
+        webstories.forEach(story => {
+            const lastModDate = story.updatedAt
+                ? new Date(story.updatedAt).toISOString().split('T')[0]
+                : new Date(story.createdAt).toISOString().split('T')[0];
+            xml += '  <url>\n';
+            xml += `    <loc>${BASE_URL}/webstories/${story.slug || story.id}</loc>\n`;
+            xml += `    <lastmod>${lastModDate}</lastmod>\n`;
+            xml += '    <changefreq>weekly</changefreq>\n';
+            xml += '    <priority>0.8</priority>\n';
+            xml += '  </url>\n';
+        });
 
         xml += '</urlset>';
 
