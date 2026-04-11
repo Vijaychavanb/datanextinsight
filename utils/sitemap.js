@@ -2,7 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
-const Webstory = require('../models/Webstory');
+const Webstory = require('../models/WebStory');
 
 const BASE_URL = process.env.APP_URL || 'https://datanextinsights.com';
 const SITEMAP_PATH = path.join(__dirname, '../public/sitemap.xml');
