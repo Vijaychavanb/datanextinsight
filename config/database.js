@@ -3,7 +3,7 @@ require('dotenv').config();
 const createLogger = require('../utils/logger');
 const logger = createLogger('DATABASE');
 
-// Create connection pool for better performance
+// Create connection pool for better
 const pool = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
